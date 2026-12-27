@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+.taste-skill/
+node_modules/
+.env
+.env.*

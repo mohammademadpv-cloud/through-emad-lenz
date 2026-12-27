@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Through Emad's Lenz — Photography</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta name="description" content="Personal photography archive, short notes, and music rotation by Emad.">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/photos.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+  <script src="js/db.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/shell.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
+  <script src="js/photos.js" defer></script>
+</head>
+<body data-page="photos">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" rel="home">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/>
+        </svg>
+        <span>Through Emad's Lenz</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-nav__links">
+          <li><a class="site-nav__link" href="index.html" data-nav-page="photos">Photos</a></li>
+          <li><a class="site-nav__link" href="notes.html" data-nav-page="notes">Notes</a></li>
+          <li><a class="site-nav__link" href="music.html" data-nav-page="music">Music</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="mobile-drawer__top">
+        <span class="brand"><svg class="brand__mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/></svg>Through Emad's Lenz</span>
+        <button class="icon-btn mobile-drawer__close" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ul class="mobile-drawer__links">
+        <li><a href="index.html" data-nav-page="photos">Photos</a></li>
+        <li><a href="notes.html" data-nav-page="notes">Notes</a></li>
+        <li><a href="music.html" data-nav-page="music">Music</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- 1. Cinema opening -->
+    <section class="container hero-cinema" aria-label="Lead frame">
+      <figure class="hero-cinema__work" id="hero-frame" role="button" tabindex="0" aria-label="Open lead photograph in full view">
+        <img class="hero-cinema__img" id="hero-img" src="assets/photos/01-facade.jpg" alt="Minimalist building facade split by geometric light and shadow against a calm blue-grey sky" decoding="async" fetchpriority="high">
+      </figure>
+
+      <h1 class="hero-cinema__title">Through Emad’s Lenz</h1>
+
+      <p class="hero-cinema__context">Quiet light, street frames, and spaces I pause for.</p>
+    </section>
+    <div class="container hero-caption-line" id="hero-caption-line"></div>
+
+    <!-- 2. Selected sequence -->
+    <section class="pg-section" aria-labelledby="seq-heading">
+      <div class="container">
+        <div class="pg-section__head">
+          <h2 class="pg-section__title" id="seq-heading">Selected frames</h2>
+          <p class="pg-section__sub">Three studies in geometry, shade, and distance. Click any frame to inspect it full-screen.</p>
+        </div>
+        <div class="sequence-grid" id="sequence-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. Pair study (compare at matching scale) -->
+    <section class="pg-section" aria-labelledby="compare-heading">
+      <div class="container">
+        <div class="pg-section__head">
+          <h2 class="pg-section__title" id="compare-heading">Compare two frames</h2>
+          <p class="pg-section__sub">Hold one photograph steady and swap its partner beside it to read how light shifts the mood.</p>
+        </div>
+
+        <div class="compare-grid">
+          <figure class="compare-card">
+            <div class="compare-card__frame">
+              <img id="compare-left-img" src="" alt="">
+            </div>
+            <figcaption class="compare-card__info">
+              <strong id="compare-left-title"></strong>
+              <span class="mono" id="compare-left-meta" style="font-size:0.78rem;color:var(--ink-subtle);"></span>
+            </figcaption>
+          </figure>
+          <figure class="compare-card">
+            <div class="compare-card__frame">
+              <img id="compare-right-img" src="" alt="">
+            </div>
+            <figcaption class="compare-card__info">
+              <strong id="compare-right-title"></strong>
+              <span class="mono" id="compare-right-meta" style="font-size:0.78rem;color:var(--ink-subtle);"></span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="compare-bar">
+          <p class="compare-bar__note" id="compare-observation"></p>
+          <div class="compare-choices" id="compare-choices" role="group" aria-label="Choose comparison frame"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Crop / Detail study -->
+    <section class="pg-section" aria-labelledby="detail-heading">
+      <div class="container">
+        <div class="pg-section__head">
+          <h2 class="pg-section__title" id="detail-heading">Closer look</h2>
+          <p class="pg-section__sub">Where a cropped frame lives inside its uncropped original.</p>
+        </div>
+        <div class="detail-study">
+          <div class="detail-study__source" id="detail-source-btn" role="button" tabindex="0" aria-label="Open full uncropped photograph">
+            <img id="detail-full-img" src="" alt="">
+            <div class="detail-study__marker" aria-hidden="true"></div>
+          </div>
+          <div class="detail-study__right">
+            <div class="detail-study__crop" id="detail-crop-btn" role="button" tabindex="0" aria-label="Inspect enlarged detail in viewer">
+              <img id="detail-crop-img" src="" alt="">
+            </div>
+            <p class="detail-study__text" id="detail-note"></p>
+            <div class="mono" id="detail-meta" style="font-size:0.8rem;color:var(--ink-subtle);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Full Archive (Filter + Grid/Index + Upload + Saved Shortlist) -->
+    <section class="pg-section" id="archive" aria-labelledby="archive-heading">
+      <div class="container">
+        <div class="pg-section__head">
+          <h2 class="pg-section__title" id="archive-heading">Photo archive</h2>
+          <p class="pg-section__sub">Filter by subject, save favorites, or switch between frames and an index list.</p>
+        </div>
+
+        <div class="archive-controls">
+          <div class="archive-filters" id="archive-filters" role="group" aria-label="Filter photos by series"></div>
+          <div class="archive-tools">
+            <div class="view-switch" role="group" aria-label="Archive view mode">
+              <button type="button" id="view-grid-btn" aria-pressed="true">Grid</button>
+              <button type="button" id="view-index-btn" aria-pressed="false">Index</button>
+            </div>
+            <button type="button" class="btn-outline" id="saved-filter-btn" aria-pressed="false">Saved (<span id="saved-count">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+        <div id="index-wrap" hidden>
+          <table class="index-list">
+            <thead>
+              <tr>
+                <th>Frame</th>
+                <th>Title</th>
+                <th class="hide-mobile">Series</th>
+                <th class="hide-mobile">Settings</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="index-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Notes Bridge -->
+    <section class="pg-section" aria-labelledby="notes-bridge-heading">
+      <div class="container bridge-grid">
+        <div>
+          <h2 class="pg-section__title" id="notes-bridge-heading">Short notes</h2>
+          <p class="pg-section__sub" style="margin:0.85rem 0 1.5rem;">Quick thoughts, camera notes, and everyday lines live in their own clean feed — separate from the gallery.</p>
+          <a class="btn-outline" href="notes.html">Open Notes tab</a>
+        </div>
+        <div class="bridge-cards" id="notes-preview-cards"></div>
+      </div>
+    </section>
+
+    <!-- 7. Music Bridge -->
+    <section class="pg-section" aria-labelledby="music-bridge-heading">
+      <div class="container">
+        <div class="pg-section__head">
+          <h2 class="pg-section__title" id="music-bridge-heading">On rotation</h2>
+          <a class="btn-outline" href="music.html">Open Music tab</a>
+        </div>
+        <div class="bridge-music" id="music-preview-card"></div>
+      </div>
+    </section>
+
+    <!-- 8. Contact -->
+    <section class="pg-section" id="contact" aria-labelledby="contact-heading">
+      <div class="container contact-section">
+        <div class="contact-section__head">
+          <h2 class="pg-section__title" id="contact-heading">Contact</h2>
+          <p class="pg-section__sub">Find me elsewhere or send a message on any of the links below.</p>
+        </div>
+
+        <ul class="contact-links">
+          <li>
+            <a class="contact-link" href="https://x.com/mohammademadpv" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__left">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <span class="contact-link__name">X</span>
+              </span>
+              <span class="contact-link__handle mono">x.com/mohammademadpv ↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-link" href="https://instagram.com/mohammademadpv" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="contact-link__name">Instagram</span>
+              </span>
+              <span class="contact-link__handle mono">instagram.com/mohammademadpv ↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-link" href="https://t.me/mohammademad.pv" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+                </svg>
+                <span class="contact-link__name">Telegram</span>
+              </span>
+              <span class="contact-link__handle mono">t.me/mohammademad.pv ↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-link" href="https://pinterest.com/mohammademadpv" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__left">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.017 2C6.486 2 2 6.486 2 12.017c0 4.242 2.636 7.868 6.357 9.317-.088-.792-.167-2.008.035-2.874.182-.781 1.172-4.97 1.172-4.97s-.299-.6-.299-1.486c0-1.39.806-2.428 1.81-2.428.853 0 1.265.641 1.265 1.409 0 .858-.546 2.14-.828 3.33-.236.995.5 1.807 1.48 1.807 1.778 0 3.144-1.874 3.144-4.58 0-2.393-1.72-4.068-4.176-4.068-2.845 0-4.516 2.135-4.516 4.34 0 .859.331 1.781.745 2.281a.3.3 0 0 1 .069.288l-.278 1.133c-.044.183-.145.223-.335.134-1.249-.581-2.03-2.407-2.03-3.874 0-3.154 2.292-6.052 6.608-6.052 3.469 0 6.165 2.473 6.165 5.776 0 3.447-2.173 6.22-5.19 6.22-1.013 0-1.965-.525-2.291-1.148l-.623 2.378c-.226.869-.835 1.958-1.244 2.621.937.29 1.931.446 2.962.446 5.531 0 10.017-4.486 10.017-10.017C22.034 6.486 17.548 2 12.017 2z"/>
+                </svg>
+                <span class="contact-link__name">Pinterest</span>
+              </span>
+              <span class="contact-link__handle mono">pinterest.com/mohammademadpv ↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__left">
+        <span class="site-footer__name">Through Emad’s Lenz</span>
+        <span class="site-footer__meta">Photography</span>
+      </div>
+      <nav class="site-footer__links" aria-label="Footer">
+        <a href="index.html">Photos</a>
+        <a href="notes.html">Notes</a>
+        <a href="music.html">Music</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Lightbox viewer -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer" hidden>
+    <div class="lightbox__top">
+      <span class="lightbox__counter" id="lb-counter"></span>
+      <div class="lightbox__actions">
+        <button type="button" class="icon-btn" id="lb-save-btn" aria-pressed="false" aria-label="Save photo to shortlist" title="Save">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="lb-close-btn" aria-label="Close viewer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox__stage">
+      <button type="button" class="icon-btn lightbox__nav lightbox__nav--prev" id="lb-prev-btn" aria-label="Previous photograph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <img class="lightbox__img" id="lb-img" src="" alt="">
+      <button type="button" class="icon-btn lightbox__nav lightbox__nav--next" id="lb-next-btn" aria-label="Next photograph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="lightbox__bottom">
+      <div>
+        <h3 class="lightbox__title" id="lb-title"></h3>
+        <p class="lightbox__caption" id="lb-caption"></p>
+      </div>
+      <div class="lightbox__meta">
+        <span id="lb-exif"></span>
+        <a class="lightbox__credit" id="lb-credit" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

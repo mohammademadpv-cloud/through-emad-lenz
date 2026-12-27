@@ -1,0 +1,117 @@
+/* Local fonts: SK-Modernist (Primary) & IBM Plex Mono (Secondary) */
+@font-face {
+  font-family: 'SK-Modernist';
+  src: url('../assets/fonts/sk-modernist-regular.woff2') format('woff2'),
+       url('../assets/fonts/sk-modernist-regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SK-Modernist';
+  src: url('../assets/fonts/sk-modernist-bold.woff2') format('woff2'),
+       url('../assets/fonts/sk-modernist-bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Type system — exactly two fonts */
+  --font-sans: 'SK-Modernist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Light gallery palette (default) */
+  --bg: #F5F5F3;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #ECECE8;
+  --surface-active: #E4E6E8;
+  --ink: #111214;
+  --ink-muted: #52565E;
+  --ink-subtle: #666B74;
+  --line: rgba(17, 18, 20, 0.10);
+  --line-strong: rgba(17, 18, 20, 0.22);
+  --button-bg: #111214;
+  --button-fg: #FFFFFF;
+
+  /* Scoped feature accents (inspired by user references) */
+  --note-accent: #1D9BF0;
+  --note-link: #0C6FBF;
+  --note-like: #E0245E;
+  --note-repost: #0F8A5F;
+  --music-accent: #D93848;
+  --music-accent-hover: #C22C3B;
+  --music-accent-soft: rgba(217, 56, 72, 0.12);
+  --music-glow: rgba(17, 18, 20, 0.10);
+
+  /* Elevation & radii */
+  --shadow-card: 0 10px 30px -18px rgba(17, 18, 20, 0.18), 0 1px 2px rgba(17, 18, 20, 0.05);
+  --shadow-stage: 0 28px 65px -28px rgba(17, 18, 20, 0.28), 0 2px 6px rgba(17, 18, 20, 0.06);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  /* Layout rhythm */
+  --space-gutter: clamp(1.1rem, 3.6vw, 3.5rem);
+  --max-w: 1400px;
+  --header-h: 4.5rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0E0F10;
+  --surface: #1A1C1E;
+  --surface-elevated: #202326;
+  --surface-muted: #24272A;
+  --surface-active: #2C3035;
+  --ink: #F3F3F1;
+  --ink-muted: #A9AEB6;
+  --ink-subtle: #8E949E;
+  --line: rgba(243, 243, 241, 0.11);
+  --line-strong: rgba(243, 243, 241, 0.22);
+  --button-bg: #F3F3F1;
+  --button-fg: #0E0F10;
+
+  --note-accent: #2CA4F4;
+  --note-link: #5CB8F8;
+  --note-like: #F4477C;
+  --note-repost: #2EC28E;
+  --music-accent: #E64857;
+  --music-accent-hover: #F05A68;
+  --music-accent-soft: rgba(230, 72, 87, 0.18);
+  --music-glow: rgba(0, 0, 0, 0.52);
+
+  --shadow-card: 0 14px 36px -18px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-stage: 0 32px 72px -26px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.05);
+
+  color-scheme: dark;
+}

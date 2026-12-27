@@ -1,0 +1,702 @@
+/* Notes page — Twitter-inspired minimal feed (light & dark cards per user reference) */
+
+.notes-shell {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 620px) minmax(200px, 260px);
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+  align-items: start;
+  padding-top: clamp(2rem, 4vw, 3.25rem);
+}
+
+/* Left profile rail */
+.profile-card {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.profile-card__avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 1rem;
+  background: var(--surface-muted);
+}
+
+.profile-card__name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.profile-card__name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.profile-card__handle {
+  margin: 0.12rem 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-subtle);
+}
+
+.profile-card__bio {
+  margin: 0 0 1.2rem;
+  font-size: 0.94rem;
+  line-height: 1.52;
+  color: var(--ink-muted);
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.profile-stat__val {
+  display: block;
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-family: var(--font-mono);
+}
+
+.profile-stat__lbl {
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+}
+
+.verified-badge {
+  width: 18px;
+  height: 18px;
+  color: var(--note-accent);
+  flex-shrink: 0;
+}
+
+/* Center feed column */
+.feed-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.feed-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.feed-heading h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.feed-heading__sub {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+}
+
+/* Composer card */
+.composer-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  gap: 0.9rem;
+}
+
+.composer-card__avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface-muted);
+}
+
+.composer-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.composer-textarea {
+  width: 100%;
+  min-height: 78px;
+  border: 0;
+  resize: vertical;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.04rem;
+  line-height: 1.48;
+  padding: 0.15rem 0;
+}
+
+.composer-textarea::placeholder {
+  color: var(--ink-subtle);
+}
+
+.composer-textarea:focus {
+  outline: none;
+}
+
+.composer-media-preview {
+  position: relative;
+  margin: 0.65rem 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.composer-media-preview img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+}
+
+.composer-media-remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(14, 15, 16, 0.78);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.composer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.75rem;
+  padding-top: 0.75rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.composer-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--note-link);
+  transition: background-color 140ms var(--ease-out);
+}
+
+.composer-tool-btn:hover {
+  background: color-mix(in srgb, var(--note-accent) 12%, transparent);
+}
+
+.composer-tool-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.composer-submit-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.char-meter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+}
+
+.char-meter.is-warn {
+  color: #C25E00;
+}
+
+.char-meter.is-over {
+  color: var(--note-like);
+  font-weight: 700;
+}
+
+/* Feed filter tabs */
+.feed-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+.feed-tab {
+  padding: 0.48rem 0.92rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.feed-tab:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.feed-tab[aria-pressed="true"] {
+  background: var(--button-bg);
+  color: var(--button-fg);
+}
+
+.active-filter-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--note-accent) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--note-accent) 28%, transparent);
+  font-size: 0.88rem;
+}
+
+/* Twitter-style note card — honoring light & dark card reference */
+.tweet-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.45rem 1.05rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.tweet-card:hover {
+  border-color: var(--line-strong);
+}
+
+.tweet-card__pin-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-subtle);
+  margin-bottom: 0.65rem;
+}
+
+.tweet-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.tweet-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.tweet-card__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface-muted);
+}
+
+.tweet-card__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.42rem;
+  min-width: 0;
+}
+
+.tweet-card__name {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+
+.tweet-card__handle {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-subtle);
+}
+
+/* Minimal crisp mark in top-right (inspired by reference card balance) */
+.tweet-card__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--note-accent);
+  flex-shrink: 0;
+}
+
+.tweet-card__more-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-subtle);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.tweet-card__more-btn:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.tweet-card__body {
+  margin: 0 0 0.75rem;
+  font-size: 1.03rem;
+  line-height: 1.56;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tweet-token {
+  color: var(--note-link);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.tweet-token:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tweet-card__media {
+  margin: 0.65rem 0 0.85rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+}
+
+.tweet-card__media img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.tweet-card__time {
+  margin: 0.25rem 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+}
+
+.tweet-card__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.tweet-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.36rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.tweet-action svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tweet-action:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.tweet-action.is-liked,
+.tweet-action--like:hover {
+  color: var(--note-like);
+  background: color-mix(in srgb, var(--note-like) 11%, transparent);
+}
+
+.tweet-action.is-reposted,
+.tweet-action--repost:hover {
+  color: var(--note-repost);
+  background: color-mix(in srgb, var(--note-repost) 11%, transparent);
+}
+
+.tweet-action--reply:hover,
+.tweet-action--share:hover {
+  color: var(--note-link);
+  background: color-mix(in srgb, var(--note-accent) 11%, transparent);
+}
+
+/* Inline menu popup */
+.card-menu {
+  position: relative;
+}
+
+.card-menu__pop {
+  position: absolute;
+  right: 0;
+  top: 2.3rem;
+  z-index: 25;
+  min-width: 155px;
+  padding: 0.35rem;
+  background: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-menu__pop button {
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.card-menu__pop button:hover {
+  background: var(--surface-muted);
+}
+
+.card-menu__pop .is-danger {
+  color: var(--note-like);
+}
+
+/* Inline replies inside thread modal */
+.reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-block: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.reply-item {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.reply-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.84rem;
+}
+
+.reply-item__text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.48;
+}
+
+/* Right discovery rail */
+.notes-rail {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rail-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+}
+
+.rail-box__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.65rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--note-accent);
+}
+
+.topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.topic-pill {
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--note-link);
+  transition: all 140ms var(--ease-out);
+}
+
+.topic-pill:hover,
+.topic-pill.is-active {
+  background: color-mix(in srgb, var(--note-accent) 14%, transparent);
+  border-color: var(--note-accent);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 1060px) {
+  .notes-shell {
+    grid-template-columns: minmax(0, 640px) minmax(210px, 260px);
+    justify-content: center;
+  }
+
+  .profile-card {
+    grid-column: 1 / -1;
+    position: static;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+  }
+
+  .profile-card__avatar {
+    grid-row: 1 / 4;
+    margin-bottom: 0;
+  }
+
+  .profile-card__bio {
+    margin-bottom: 0.5rem;
+  }
+
+  .profile-stats {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (max-width: 780px) {
+  .notes-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notes-rail {
+    position: static;
+  }
+
+  .profile-card {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-card__avatar {
+    grid-row: auto;
+  }
+
+  .tweet-token {
+    display: inline-block;
+    padding-block: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .composer-card {
+    padding: 1rem;
+    gap: 0.65rem;
+  }
+
+  .composer-card__avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .composer-bar {
+    gap: 0.55rem;
+  }
+
+  .composer-submit-group {
+    margin-left: auto;
+    gap: 0.5rem;
+  }
+
+  .composer-submit-group .btn-solid {
+    min-height: 2.35rem;
+    padding: 0.42rem 0.9rem;
+    font-size: 0.86rem;
+  }
+
+  .composer-tool-btn {
+    padding: 0.38rem 0.52rem;
+    font-size: 0.8rem;
+  }
+
+  .tweet-card {
+    padding: 1.1rem 1rem 0.9rem;
+  }
+
+  .tweet-action {
+    padding: 0.34rem 0.48rem;
+    font-size: 0.76rem;
+  }
+}

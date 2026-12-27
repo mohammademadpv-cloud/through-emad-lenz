@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music — Through Emad's Lenz</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta name="description" content="Personal music rotation and minimal audio player.">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/music.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+  <script src="js/db.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/shell.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/music.js" defer></script>
+</head>
+<body data-page="music">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" rel="home">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/>
+        </svg>
+        <span>Through Emad's Lenz</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-nav__links">
+          <li><a class="site-nav__link" href="index.html" data-nav-page="photos">Photos</a></li>
+          <li><a class="site-nav__link" href="notes.html" data-nav-page="notes">Notes</a></li>
+          <li><a class="site-nav__link" href="music.html" data-nav-page="music">Music</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="mobile-drawer__top">
+        <span class="brand"><svg class="brand__mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/></svg>Through Emad's Lenz</span>
+        <button class="icon-btn mobile-drawer__close" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ul class="mobile-drawer__links">
+        <li><a href="index.html" data-nav-page="photos">Photos</a></li>
+        <li><a href="notes.html" data-nav-page="notes">Notes</a></li>
+        <li><a href="music.html" data-nav-page="music">Music</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main" class="container music-page">
+    <div class="music-top">
+      <div>
+        <h1>Music</h1>
+        <p class="music-top__sub">Tracks that sit well beside quiet frames. Starter entries play warm browser-synthesized instrumental sketches; drop in your own audio files anytime.</p>
+      </div>
+      <button type="button" class="ts-button" id="open-track-modal" hidden>+ Add track</button>
+    </div>
+
+    <div class="music-layout">
+      <!-- Left: Playlist Queue -->
+      <section class="playlist-panel" aria-labelledby="playlist-title">
+        <div class="playlist-header">
+          <h2 class="playlist-header__title" id="playlist-title">Your rotation</h2>
+          <span class="playlist-header__stats" id="playlist-stats"></span>
+        </div>
+
+        <div class="mood-filters" id="mood-filters" role="group" aria-label="Filter playlist by mood"></div>
+
+        <ul class="track-list" id="track-list"></ul>
+
+        <div class="playlist-note">
+          <span>Shortcuts: Space play/pause · ←/→ seek · J/K track</span>
+          <span id="audio-mode-note">Browser audio saved locally</span>
+        </div>
+      </section>
+
+      <!-- Right: Classy Now Playing Stage -->
+      <section class="player-stage" id="player-stage" aria-label="Now playing">
+        <div class="player-stage__top">
+          <span class="player-stage__mood" id="stage-mood">Now playing</span>
+          <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="artwork-wrap">
+          <img id="stage-artwork" src="assets/photos/album-vinyl.jpg" alt="Dust on Side A artwork">
+        </div>
+
+        <div class="now-meta">
+          <h2 class="now-title" id="stage-title"></h2>
+          <p class="now-artist" id="stage-artist"></p>
+          <span class="now-source" id="stage-source"></span>
+        </div>
+
+        <div class="transport-row">
+          <button type="button" class="ctrl-btn" id="btn-shuffle" aria-pressed="false" aria-label="Toggle shuffle" title="Shuffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btn-prev" aria-label="Previous track" title="Previous">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button type="button" class="play-btn-lg" id="btn-play" aria-label="Play" title="Play / Pause">
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btn-next" aria-label="Next track" title="Next">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zm-1.5 6L6 18V6z"/></svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btn-repeat" aria-pressed="false" aria-label="Toggle repeat track" title="Repeat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="scrubber">
+          <label class="sr-only" for="seek-slider">Seek position</label>
+          <input type="range" class="range-slider" id="seek-slider" min="0" max="100" value="0" step="0.1">
+          <div class="time-row">
+            <span id="time-current">0:00</span>
+            <span id="time-total">0:00</span>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="volume-group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <label class="sr-only" for="volume-slider">Volume</label>
+            <input type="range" class="range-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.72">
+          </div>
+
+          <div class="stage-actions">
+            <button type="button" class="ctrl-btn" id="btn-stage-fav" aria-pressed="false" aria-label="Favorite current track" title="Favorite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
+            <button type="button" class="ctrl-btn" id="btn-stage-delete" aria-label="Delete uploaded track" title="Remove track" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+              </svg>
+            </button>
+            <button type="button" class="ctrl-btn" id="btn-stage-share" aria-label="Copy track info" title="Share">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="stage-note" id="stage-note"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__left">
+        <span class="site-footer__name">Through Emad’s Lenz</span>
+        <span class="site-footer__meta">Artwork credits from Unsplash · Uploaded tracks remain in IndexedDB.</span>
+      </div>
+      <nav class="site-footer__links" aria-label="Footer">
+        <a href="index.html">Photos</a>
+        <a href="notes.html">Notes</a>
+        <a href="music.html">Music</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Add Audio Track modal -->
+  <div class="modal-backdrop" id="track-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="track-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="track-modal-title">Add your own track</h2>
+        <button type="button" class="icon-btn" id="track-close-btn" aria-label="Close add track dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="track-form">
+        <div class="dropzone" id="audio-dropzone" tabindex="0" role="button" aria-label="Choose an audio file">
+          <p class="dropzone__title" id="audio-drop-label">Drop MP3, WAV, M4A, or OGG here</p>
+          <p class="dropzone__sub">Optional: leave empty to create a quiet synth sketch placeholder</p>
+          <input type="file" id="audio-file-input" accept="audio/*" hidden>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="tr-title">Track title</label>
+            <input type="text" id="tr-title" required placeholder="Midnight train">
+          </div>
+          <div class="field">
+            <label for="tr-artist">Artist</label>
+            <input type="text" id="tr-artist" required placeholder="Artist name">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="tr-mood">Mood</label>
+            <select id="tr-mood">
+              <option value="Late night">Late night</option>
+              <option value="Morning">Morning</option>
+              <option value="Focus">Focus</option>
+              <option value="Rain">Rain</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tr-cover">Cover image (optional)</label>
+            <input type="file" id="tr-cover" accept="image/*">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tr-note">Why it belongs here</label>
+          <input type="text" id="tr-note" placeholder="Played on repeat while sorting negatives.">
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.65rem;margin-top:1.25rem;">
+          <button type="button" class="btn-outline" id="track-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-solid">Add to rotation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

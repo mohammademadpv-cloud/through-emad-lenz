@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes — Through Emad's Lenz</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta name="description" content="Short written thoughts and updates in a clean microblog feed.">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/notes.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+  <script src="js/db.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/shell.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
+  <script src="js/notes.js" defer></script>
+</head>
+<body data-page="notes">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" rel="home">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/>
+        </svg>
+        <span>Through Emad's Lenz</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-nav__links">
+          <li><a class="site-nav__link" href="index.html" data-nav-page="photos">Photos</a></li>
+          <li><a class="site-nav__link" href="notes.html" data-nav-page="notes">Notes</a></li>
+          <li><a class="site-nav__link" href="music.html" data-nav-page="music">Music</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="mobile-drawer__top">
+        <span class="brand"><svg class="brand__mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/></svg>Through Emad's Lenz</span>
+        <button class="icon-btn mobile-drawer__close" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ul class="mobile-drawer__links">
+        <li><a href="index.html" data-nav-page="photos">Photos</a></li>
+        <li><a href="notes.html" data-nav-page="notes">Notes</a></li>
+        <li><a href="music.html" data-nav-page="music">Music</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main" class="container notes-shell">
+    <!-- Left profile card -->
+    <aside class="profile-card" aria-label="Author profile">
+      <img class="profile-card__avatar" id="profile-avatar" src="" alt="Emad profile picture">
+      <div>
+        <div class="profile-card__name-row">
+          <h2 class="profile-card__name" id="profile-name">Emad</h2>
+          <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified author">
+            <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
+          </svg>
+        </div>
+        <p class="profile-card__handle" id="profile-handle">@emadlenz</p>
+      </div>
+      <p class="profile-card__bio" id="profile-bio">Frames, stray observations, and late-night records. Saved locally right here in the browser.</p>
+      <div class="profile-stats">
+        <div>
+          <span class="profile-stat__val" id="stat-notes">0</span>
+          <span class="profile-stat__lbl">Notes</span>
+        </div>
+        <div>
+          <span class="profile-stat__val" id="stat-likes">0</span>
+          <span class="profile-stat__lbl">Likes</span>
+        </div>
+        <div>
+          <span class="profile-stat__val" id="stat-photos">0</span>
+          <span class="profile-stat__lbl">Photos</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Twitter-style stream -->
+    <section class="feed-col" aria-label="Notes stream">
+      <div class="feed-heading">
+        <h1>Notes</h1>
+        <span class="feed-heading__sub">Light &amp; Dark cards</span>
+      </div>
+
+      <!-- Composer (shown when owner is signed in) -->
+      <form class="composer-card" id="composer-form" hidden>
+        <img class="composer-card__avatar" id="composer-avatar" src="" alt="">
+        <div class="composer-card__body">
+          <label class="sr-only" for="composer-input">Write a note</label>
+          <textarea class="composer-textarea" id="composer-input" maxlength="280" placeholder="Write a short thought... use #hashtags or @mentions"></textarea>
+
+          <div class="composer-media-preview" id="composer-media-preview" hidden>
+            <img id="composer-media-img" src="" alt="Attached photo preview">
+            <button type="button" class="composer-media-remove" id="composer-media-remove" aria-label="Remove attached photo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <label class="composer-tool-btn" for="composer-file" title="Attach image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+                </svg>
+                <span>Photo</span>
+              </label>
+              <input type="file" id="composer-file" accept="image/*" hidden>
+              <button type="button" class="composer-tool-btn" id="insert-tag-btn" title="Insert hashtag">
+                <span>#Tag</span>
+              </button>
+            </div>
+            <div class="composer-submit-group">
+              <span class="char-meter" id="char-meter">280</span>
+              <button type="submit" class="btn-solid" id="composer-submit" disabled>Post note</button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Filter tabs -->
+      <div class="feed-tabs" role="group" aria-label="Filter notes">
+        <button type="button" class="feed-tab" data-tab="all" aria-pressed="true">All notes</button>
+        <button type="button" class="feed-tab" data-tab="media" aria-pressed="false">With photos</button>
+        <button type="button" class="feed-tab" data-tab="pinned" aria-pressed="false">Pinned</button>
+        <button type="button" class="feed-tab" data-tab="liked" aria-pressed="false">Liked</button>
+      </div>
+
+      <div class="active-filter-banner" id="active-filter-banner" hidden>
+        <span id="active-filter-text"></span>
+        <button type="button" class="btn-outline" id="clear-filter-btn" style="min-height:2rem;padding:0.25rem 0.75rem;font-size:0.8rem;">Clear</button>
+      </div>
+
+      <div id="feed-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
+    </section>
+
+    <!-- Right rail: search & tags -->
+    <aside class="notes-rail" aria-label="Search and topics">
+      <div class="rail-box">
+        <h2 class="rail-box__title">Search notes</h2>
+        <label class="sr-only" for="notes-search">Search notes</label>
+        <input type="search" class="search-input" id="notes-search" placeholder="Search text or #tag">
+      </div>
+      <div class="rail-box">
+        <h2 class="rail-box__title">Tags</h2>
+        <div class="topic-list" id="topic-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__left">
+        <span class="site-footer__name">Through Emad’s Lenz</span>
+        <span class="site-footer__meta">Sample notes are labeled as starter drafts until you post your own.</span>
+      </div>
+      <nav class="site-footer__links" aria-label="Footer">
+        <a href="index.html">Photos</a>
+        <a href="notes.html">Notes</a>
+        <a href="music.html">Music</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Reply thread modal -->
+  <div class="modal-backdrop" id="thread-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="thread-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="thread-modal-title">Thread &amp; replies</h2>
+        <button type="button" class="icon-btn" id="thread-close-btn" aria-label="Close thread">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="thread-parent"></div>
+      <div class="reply-list" id="thread-replies"></div>
+      <form id="reply-form" style="display:flex;flex-direction:column;gap:0.65rem;margin-top:0.85rem;">
+        <div class="field" style="margin:0;">
+          <label for="reply-author" class="sr-only">Your name (optional)</label>
+          <input type="text" id="reply-author" maxlength="60" placeholder="Your name (optional)">
+        </div>
+        <div style="display:flex;gap:0.65rem;align-items:flex-end;">
+          <div class="field" style="flex:1;margin:0;">
+            <label for="reply-input" class="sr-only">Write a reply</label>
+            <textarea id="reply-input" rows="2" maxlength="240" placeholder="Add a reply..." required></textarea>
+          </div>
+          <button type="submit" class="btn-solid">Reply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
