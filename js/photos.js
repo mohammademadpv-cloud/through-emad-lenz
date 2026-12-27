@@ -90,8 +90,8 @@
       const slide = heroSlides[idx];
       const sourceText = slide.isUserUpload
         ? 'Uploaded by Emad'
-        : `Sample photo · ${slide.photographer} / Unsplash`;
-      cap.innerHTML = `<span>${escapeHtml(slide.title)}</span><span>${escapeHtml(sourceText)}</span>`;
+        : (slide.photographer ? `Sample photo · ${slide.photographer} / Unsplash` : (slide.date || ''));
+      cap.innerHTML = `<span>${escapeHtml(slide.title)}</span>${sourceText ? `<span>${escapeHtml(sourceText)}</span>` : ''}`;
       dots.forEach((d, di) => d.setAttribute('aria-current', String(di === idx)));
     };
 
@@ -229,7 +229,11 @@
     document.getElementById('detail-crop-img').src = detailPhoto.src;
     document.getElementById('detail-crop-img').alt = `Enlarged center detail of ${detailPhoto.title}`;
     document.getElementById('detail-note').textContent = detailPhoto.caption || 'Tighter framing reveals repeating geometry and grain that disappear at full width. Click either frame to inspect the complete uncropped photograph.';
-    document.getElementById('detail-meta').textContent = `${detailPhoto.title} · ${detailPhoto.camera} · Sample photo by ${detailPhoto.photographer} (Unsplash)`;
+    document.getElementById('detail-meta').textContent = [
+      detailPhoto.title,
+      detailPhoto.camera,
+      detailPhoto.photographer ? `Sample photo by ${detailPhoto.photographer} (Unsplash)` : ''
+    ].filter(Boolean).join(' · ');
 
     ['detail-source-btn', 'detail-crop-btn'].forEach((id) => {
       const el = document.getElementById(id);
@@ -317,7 +321,13 @@
                 <span class="photo-card__title">${escapeHtml(p.title)}</span>
                 <span class="photo-card__exif">${escapeHtml(p.series)}</span>
               </div>
-              <div class="photo-card__sub">${escapeHtml(p.location || p.date || '')}${p.isUserUpload ? ' · Your frame' : ' · Unsplash sample'}</div>
+              <div class="photo-card__sub">${escapeHtml(
+                p.isUserUpload
+                  ? [p.location || p.date || '', 'Your frame'].filter(Boolean).join(' · ')
+                  : p.photographer
+                    ? [p.location || p.date || '', 'Unsplash sample'].filter(Boolean).join(' · ')
+                    : [p.location, p.date].filter(Boolean).join(' · ')
+              )}</div>
             </figcaption>
           </figure>
         `;
@@ -366,7 +376,7 @@
           <td><span class="index-title">${escapeHtml(p.title)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.series)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.camera || '—')}</span></td>
-          <td><span class="index-mono">${p.isUserUpload ? 'Uploaded' : escapeHtml(p.photographer + ' / Unsplash')}</span></td>
+          <td><span class="index-mono">${p.isUserUpload ? 'Uploaded' : (p.photographer ? escapeHtml(p.photographer + ' / Unsplash') : 'Original')}</span></td>
         </tr>
       `).join('');
 
@@ -457,9 +467,15 @@
     if (p.isUserUpload) {
       credit.textContent = 'Uploaded locally';
       credit.removeAttribute('href');
-    } else {
+      credit.hidden = false;
+    } else if (p.photographer) {
       credit.textContent = `Sample photo by ${p.photographer} on Unsplash`;
       credit.href = p.creditUrl || 'https://unsplash.com';
+      credit.hidden = false;
+    } else {
+      credit.textContent = '';
+      credit.removeAttribute('href');
+      credit.hidden = true;
     }
 
     const saveBtn = document.getElementById('lb-save-btn');
