@@ -166,7 +166,8 @@
     ctx.fillStyle = t.ink;
     ctx.fillText(photo.title || 'Untitled', leftX, titleY);
 
-    const details = [photo.series, photo.camera, photo.location].filter((v) => v && v !== 'Sample frame');
+    const details = [photo.series, photo.location]
+      .filter((v) => v && !/sample|unsplash/i.test(v));
     ctx.font = '400 19px "IBM Plex Mono", monospace';
     ctx.fillStyle = t.muted;
     ctx.fillText(details.join(' · ') || photo.series || '', leftX, metaY);
@@ -179,10 +180,14 @@
     ctx.fillText(brandText, rightX - brandW, titleY);
     drawViewfinderMark(ctx, rightX - brandW - 30, titleY - 20, 22, t.ink);
 
-    const rightSub = photo.photographer
-      ? `Photo: ${photo.photographer} / Unsplash`
-      : 'through-emads-lenz.vercel.app';
-    ctx.font = '400 17px "IBM Plex Mono", monospace';
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+    const yy = String(now.getFullYear()).slice(-2);
+    const rightSub = `${hh}:${mm} · ${dd}/${mo}/${yy}`;
+    ctx.font = '400 18px "IBM Plex Mono", monospace';
     ctx.fillStyle = t.subtle;
     const subW = ctx.measureText(rightSub).width;
     ctx.fillText(rightSub, rightX - subW, metaY);

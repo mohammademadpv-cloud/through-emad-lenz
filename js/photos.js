@@ -68,6 +68,12 @@
     const heroFrame = document.getElementById('hero-frame');
     const cap = document.getElementById('hero-caption-line');
 
+    const dotsMarkup = heroSlides.length > 1
+      ? `<div class="hero-slide-dots" role="tablist" aria-label="Featured frames">
+           ${heroSlides.map((s, di) => `<button type="button" class="hero-slide-dot" data-slide="${di}" aria-label="Show ${escapeHtml(s.title)}" aria-current="${di === heroSlideIdx}"></button>`).join('')}
+         </div>`
+      : '';
+
     heroFrame.innerHTML = heroSlides.map((p, i) => `
       <img class="hero-cinema__img ${i === heroSlideIdx ? 'is-active' : ''}"
            src="${escapeHtml(p.src)}"
@@ -75,30 +81,32 @@
            style="object-position:${escapeHtml(p.pos || 'center')};"
            decoding="async"
            ${i === 0 ? 'fetchpriority="high"' : 'loading="eager"'}>
-    `).join('');
+    `).join('') + dotsMarkup;
 
     const imgs = heroFrame.querySelectorAll('.hero-cinema__img');
+    const dots = heroFrame.querySelectorAll('.hero-slide-dot');
+
     const updateHeroCaption = (idx) => {
       const slide = heroSlides[idx];
       const sourceText = slide.isUserUpload
         ? 'Uploaded by Emad'
         : `Sample photo · ${slide.photographer} / Unsplash`;
-      const dotsHtml = heroSlides.length > 1
-        ? `<div class="hero-slide-dots" role="tablist" aria-label="Featured frames">
-             ${heroSlides.map((s, di) => `<button type="button" class="hero-slide-dot" data-slide="${di}" aria-label="Show ${escapeHtml(s.title)}" aria-current="${di === idx}"></button>`).join('')}
-           </div>`
-        : '';
-      cap.innerHTML = `
-        <span>${escapeHtml(slide.title)}</span>
-        <span class="hero-caption-right">${dotsHtml}<span>${escapeHtml(sourceText)}</span></span>
-      `;
-      cap.querySelectorAll('.hero-slide-dot').forEach((dot) => {
-        dot.addEventListener('click', () => {
-          goToSlide(Number(dot.dataset.slide));
-          restartHeroAuto();
-        });
-      });
+      cap.innerHTML = `<span>${escapeHtml(slide.title)}</span><span>${escapeHtml(sourceText)}</span>`;
+      dots.forEach((d, di) => d.setAttribute('aria-current', String(di === idx)));
     };
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(Number(dot.dataset.slide));
+        restartHeroAuto();
+      });
+      dot.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.stopPropagation();
+        }
+      });
+    });
 
     const goToSlide = (idx) => {
       heroSlideIdx = (idx + heroSlides.length) % heroSlides.length;
@@ -127,7 +135,8 @@
     heroFrame.onfocus = stopHeroAuto;
     heroFrame.onblur = restartHeroAuto;
 
-    const openHero = () => {
+    const openHero = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('.hero-slide-dots')) return;
       const current = heroSlides[heroSlideIdx];
       const realIdx = Math.max(0, allPhotos.findIndex((item) => item.id === current.id));
       openLightbox(allPhotos, realIdx, heroFrame);
@@ -547,9 +556,9 @@
             body
           });
           msgForm.reset();
-          statusEl.textContent = 'Sent — only Emad can read it.';
+          statusEl.textContent = 'Message received. Thank you for writing.';
           statusEl.className = 'msg-form__status mono is-ok';
-          showToast('Private message sent');
+          showToast('Message sent');
         } catch {
           statusEl.textContent = 'Could not send right now. Please try again.';
           statusEl.className = 'msg-form__status mono is-err';
