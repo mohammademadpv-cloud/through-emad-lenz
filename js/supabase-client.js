@@ -242,6 +242,44 @@
     if (error) throw error;
   }
 
+  async function sendMessage({ senderName, contactInfo, body }) {
+    if (!client) throw new Error('Supabase client unavailable');
+    const cleanBody = String(body || '').trim();
+    if (!cleanBody) throw new Error('Please write a message first');
+    const { error } = await client.from('messages').insert({
+      sender_name: String(senderName || '').trim() || 'Anonymous',
+      contact_info: String(contactInfo || '').trim() || null,
+      body: cleanBody
+    });
+    if (error) throw error;
+    return true;
+  }
+
+  function subscribeNotesRealtime(onUpdate, onStatus) {
+    if (!client || typeof client.channel !== 'function') return () => {};
+    let timer = null;
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (typeof onUpdate === 'function') onUpdate();
+      }, 220);
+    };
+
+    const channel = client
+      .channel('emad-notes-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'note_replies' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'note_likes' }, schedule)
+      .subscribe((status) => {
+        if (typeof onStatus === 'function') onStatus(status);
+      });
+
+    return () => {
+      clearTimeout(timer);
+      try { client.removeChannel(channel); } catch { /* ignore */ }
+    };
+  }
+
   global.EmadSupabase = {
     url: SUPABASE_URL,
     client,
@@ -251,6 +289,8 @@
     fetchNotesWithMeta,
     toggleNoteLike,
     postReply,
-    fetchTracks
+    fetchTracks,
+    sendMessage,
+    subscribeNotesRealtime
   };
 })(window);

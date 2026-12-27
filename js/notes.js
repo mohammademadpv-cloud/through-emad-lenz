@@ -517,6 +517,41 @@
       } catch {
         /* stay on seed fallback if offline */
       }
+
+      // Live updates via Supabase Realtime (notes, replies, and likes)
+      if (window.EmadSupabase.subscribeNotesRealtime) {
+        const liveIndicator = document.getElementById('live-indicator');
+        const refreshFromServer = async () => {
+          try {
+            const latest = await window.EmadSupabase.fetchNotesWithMeta();
+            if (!latest) return;
+            notes = latest;
+            updateStats();
+            renderTopics();
+            renderFeed();
+            if (activeThreadId) {
+              if (notes.some((x) => x.id === activeThreadId)) {
+                renderThread();
+              } else {
+                closeThread();
+              }
+            }
+          } catch {
+            /* ignore transient realtime refresh errors */
+          }
+        };
+
+        const unsubscribe = window.EmadSupabase.subscribeNotesRealtime(
+          refreshFromServer,
+          (status) => {
+            if (liveIndicator) {
+              liveIndicator.hidden = status !== 'SUBSCRIBED';
+            }
+          }
+        );
+
+        window.addEventListener('beforeunload', unsubscribe, { once: true });
+      }
     }
 
     // Composer

@@ -467,6 +467,129 @@ main {
   color: var(--ink);
 }
 
+/* Shared Share-as-image modal (used on Notes and Photo lightbox) */
+.share-modal-panel {
+  width: min(580px, 100%);
+  max-height: 92svh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-stage);
+  background: var(--surface);
+}
+
+.share-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.share-header__title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.share-close-x {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: background-color 140ms var(--ease-out);
+}
+
+.share-close-x:hover {
+  background: var(--surface-muted);
+}
+
+.share-close-x svg {
+  width: 19px;
+  height: 19px;
+}
+
+.share-preview-wrap {
+  padding: 1.15rem 1.25rem;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  max-height: 58svh;
+  border-bottom: 1px solid var(--line);
+}
+
+.share-preview-img {
+  width: 100%;
+  max-height: 50svh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+.share-controls {
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.share-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.share-label {
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+}
+
+.share-pills {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.share-pills .chip {
+  min-height: 2rem;
+  padding: 0.28rem 0.78rem;
+  font-size: 0.82rem;
+}
+
+.share-actions {
+  padding: 0.95rem 1.25rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.share-text-link {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.share-text-link:hover {
+  color: var(--ink);
+}
+
 /* Shared modals & dialogs */
 .modal-backdrop {
   position: fixed;

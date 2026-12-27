@@ -101,6 +101,22 @@
   color: var(--ink-subtle);
 }
 
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--note-repost);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--note-repost) 22%, transparent);
+}
+
 /* Composer card */
 .composer-card {
   background: var(--surface);
@@ -880,92 +896,6 @@
   min-height: 2.2rem;
   padding: 0.4rem 1.05rem;
   font-size: 0.88rem;
-}
-
-/* Share-as-image modal */
-.share-modal-panel {
-  width: min(560px, 100%);
-  max-height: 92svh;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-stage);
-  background: var(--surface);
-}
-
-.share-preview-wrap {
-  padding: 1.15rem 1.25rem;
-  background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  max-height: 56svh;
-  border-bottom: 1px solid var(--line);
-}
-
-.share-preview-img {
-  width: 100%;
-  max-height: 48svh;
-  object-fit: contain;
-  border-radius: var(--radius-md);
-  display: block;
-}
-
-.share-controls {
-  padding: 0.95rem 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem 1.25rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.share-group {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.share-label {
-  font-size: 0.76rem;
-  color: var(--ink-subtle);
-}
-
-.share-pills {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.share-pills .chip {
-  min-height: 2rem;
-  padding: 0.28rem 0.78rem;
-  font-size: 0.82rem;
-}
-
-.share-actions {
-  padding: 0.95rem 1.25rem 1.15rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.share-text-link {
-  margin-left: auto;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.share-text-link:hover {
-  color: var(--ink);
 }
 
 /* Right discovery rail */

@@ -390,6 +390,13 @@
       lbIndex = (lbIndex + 1) % lbList.length;
       updateLightbox();
     });
+    document.getElementById('lb-share-btn').addEventListener('click', () => {
+      const p = lbList[lbIndex];
+      if (!p) return;
+      if (window.EmadPhotoShare) {
+        window.EmadPhotoShare.open(p);
+      }
+    });
     document.getElementById('lb-save-btn').addEventListener('click', () => {
       const p = lbList[lbIndex];
       if (!p) return;
@@ -400,7 +407,8 @@
       if (e.target === lb) closeLightbox();
     });
     document.addEventListener('keydown', (e) => {
-      if (lb.hidden) return;
+      const shareModal = document.getElementById('photo-share-modal');
+      if (lb.hidden || (shareModal && !shareModal.hidden)) return;
       if (e.key === 'Escape') closeLightbox();
       if (e.key === 'ArrowLeft') {
         lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
@@ -421,6 +429,48 @@
     renderArchive();
     renderBridges();
     initLightboxEvents();
+
+    // Private message form under Contact
+    const msgForm = document.getElementById('contact-msg-form');
+    if (msgForm) {
+      msgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('msg-name');
+        const contactEl = document.getElementById('msg-contact');
+        const bodyEl = document.getElementById('msg-body');
+        const statusEl = document.getElementById('msg-status');
+        const submitBtn = document.getElementById('msg-submit-btn');
+
+        const body = bodyEl.value.trim();
+        if (!body) {
+          statusEl.textContent = 'Write a message first.';
+          statusEl.className = 'msg-form__status mono is-err';
+          return;
+        }
+        submitBtn.disabled = true;
+        statusEl.textContent = 'Sending…';
+        statusEl.className = 'msg-form__status mono';
+        try {
+          if (!window.EmadSupabase || !window.EmadSupabase.sendMessage) {
+            throw new Error('Messaging unavailable offline');
+          }
+          await window.EmadSupabase.sendMessage({
+            senderName: nameEl.value.trim(),
+            contactInfo: contactEl.value.trim(),
+            body
+          });
+          msgForm.reset();
+          statusEl.textContent = 'Sent — only Emad can read it.';
+          statusEl.className = 'msg-form__status mono is-ok';
+          showToast('Private message sent');
+        } catch {
+          statusEl.textContent = 'Could not send right now. Please try again.';
+          statusEl.className = 'msg-form__status mono is-err';
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
 
     // Hydrate live photos, notes preview, and music preview from Supabase
     if (window.EmadSupabase) {
