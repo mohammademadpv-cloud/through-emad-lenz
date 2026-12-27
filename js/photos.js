@@ -312,7 +312,6 @@
           <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" alt="">
           <div>
             <div class="bridge-note__name">${escapeHtml(window.EMAD_DATA.profile.name)}</div>
-            <div class="bridge-note__handle">${escapeHtml(window.EMAD_DATA.profile.handle)}</div>
           </div>
         </div>
         <p class="bridge-note__text">${escapeHtml(n.text)}</p>
@@ -445,7 +444,6 @@
                   <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" alt="">
                   <div>
                     <div class="bridge-note__name">${escapeHtml(window.EMAD_DATA.profile.name)}</div>
-                    <div class="bridge-note__handle">${escapeHtml(window.EMAD_DATA.profile.handle)}</div>
                   </div>
                 </div>
                 <p class="bridge-note__text">${escapeHtml(n.text)}</p>

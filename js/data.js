@@ -5,7 +5,6 @@
 window.EMAD_DATA = {
   profile: {
     name: 'Emad',
-    handle: '@emadlenz',
     avatar: 'assets/photos/avatar-emad.jpg',
     bio: 'Photographs, brief notes, and songs I play on repeat.'
   },
@@ -146,7 +145,7 @@ window.EMAD_DATA = {
       pinned: true,
       replies: [
         {
-          author: 'Emad (@emadlenz)',
+          author: 'Emad',
           text: 'Tip: click any #hashtag in a note to filter the whole feed by that topic.',
           timeLabel: 'Sample · 16:42'
         }
