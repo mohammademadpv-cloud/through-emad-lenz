@@ -84,8 +84,8 @@
   <main id="main">
     <!-- 1. Cinema opening -->
     <section class="container hero-cinema" aria-label="Lead frame">
-      <figure class="hero-cinema__work" id="hero-frame" role="button" tabindex="0" aria-label="Open lead photograph in full view">
-        <img class="hero-cinema__img" id="hero-img" src="assets/photos/01-facade.jpg" alt="Minimalist building facade split by geometric light and shadow against a calm blue-grey sky" decoding="async" fetchpriority="high">
+      <figure class="hero-cinema__work" id="hero-frame" role="button" tabindex="0" aria-label="Open current photograph in full view">
+        <img class="hero-cinema__img is-active" id="hero-img" src="assets/photos/01-facade.jpg" alt="Minimalist building facade split by geometric light and shadow against a calm blue-grey sky" decoding="async" fetchpriority="high">
       </figure>
 
       <h1 class="hero-cinema__title">Through Emad’s Lenz</h1>
@@ -285,15 +285,9 @@
             <span class="msg-drawer__hint mono">Only Emad reads these</span>
           </summary>
           <form class="msg-form" id="contact-msg-form">
-            <div class="field-row">
-              <div class="field">
-                <label for="msg-name">Name <span class="mono" style="font-weight:400;font-size:0.76rem;color:var(--ink-subtle);">(optional)</span></label>
-                <input type="text" id="msg-name" maxlength="80" placeholder="Anonymous">
-              </div>
-              <div class="field">
-                <label for="msg-contact">Reply to <span class="mono" style="font-weight:400;font-size:0.76rem;color:var(--ink-subtle);">(optional)</span></label>
-                <input type="text" id="msg-contact" maxlength="120" placeholder="Email or handle">
-              </div>
+            <div class="field">
+              <label for="msg-name">Name</label>
+              <input type="text" id="msg-name" maxlength="80" required placeholder="Your name">
             </div>
             <div class="field">
               <label for="msg-body">Message</label>
@@ -313,7 +307,7 @@
     <div class="container site-footer__inner">
       <div class="site-footer__left">
         <span class="site-footer__name">Through Emad’s Lenz</span>
-        <span class="site-footer__meta">Photography</span>
+        <span class="site-footer__meta">“Still frames hold what memory lets fade.”</span>
       </div>
       <nav class="site-footer__links" aria-label="Footer">
         <a href="index.html">Photos</a>

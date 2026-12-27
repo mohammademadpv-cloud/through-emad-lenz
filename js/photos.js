@@ -14,6 +14,8 @@
   let lbIndex = 0;
   let lastTriggerEl = null;
   let comparePartnerIdx = 0;
+  let heroTimer = null;
+  let heroSlideIdx = 0;
 
   function loadSaved() {
     try {
@@ -55,19 +57,81 @@
 
   function renderHeroAndEditorial() {
     if (!allPhotos.length) return;
-    const hero = allPhotos[0];
-    const heroImg = document.getElementById('hero-img');
-    heroImg.src = hero.src;
-    heroImg.alt = hero.alt || hero.title;
+    // Curated selection of wide/balanced frames for the minimal hero slideshow
+    const preferredIds = ['sample_01', 'sample_02', 'sample_03', 'sample_09'];
+    const heroSlides = preferredIds
+      .map((id) => allPhotos.find((p) => p.id === id))
+      .filter(Boolean);
+    if (!heroSlides.length) heroSlides.push(allPhotos[0]);
+    heroSlideIdx = heroSlideIdx % heroSlides.length;
 
-    const cap = document.getElementById('hero-caption-line');
-    const sourceText = hero.isUserUpload
-      ? 'Uploaded by Emad'
-      : `Sample photo · ${hero.photographer} / Unsplash`;
-    cap.innerHTML = `<span>${escapeHtml(hero.title)}</span><span>${escapeHtml(sourceText)}</span>`;
-
-    const openHero = () => openLightbox(allPhotos, 0, document.getElementById('hero-frame'));
     const heroFrame = document.getElementById('hero-frame');
+    const cap = document.getElementById('hero-caption-line');
+
+    heroFrame.innerHTML = heroSlides.map((p, i) => `
+      <img class="hero-cinema__img ${i === heroSlideIdx ? 'is-active' : ''}"
+           src="${escapeHtml(p.src)}"
+           alt="${escapeHtml(p.alt || p.title)}"
+           style="object-position:${escapeHtml(p.pos || 'center')};"
+           decoding="async"
+           ${i === 0 ? 'fetchpriority="high"' : 'loading="eager"'}>
+    `).join('');
+
+    const imgs = heroFrame.querySelectorAll('.hero-cinema__img');
+    const updateHeroCaption = (idx) => {
+      const slide = heroSlides[idx];
+      const sourceText = slide.isUserUpload
+        ? 'Uploaded by Emad'
+        : `Sample photo · ${slide.photographer} / Unsplash`;
+      const dotsHtml = heroSlides.length > 1
+        ? `<div class="hero-slide-dots" role="tablist" aria-label="Featured frames">
+             ${heroSlides.map((s, di) => `<button type="button" class="hero-slide-dot" data-slide="${di}" aria-label="Show ${escapeHtml(s.title)}" aria-current="${di === idx}"></button>`).join('')}
+           </div>`
+        : '';
+      cap.innerHTML = `
+        <span>${escapeHtml(slide.title)}</span>
+        <span class="hero-caption-right">${dotsHtml}<span>${escapeHtml(sourceText)}</span></span>
+      `;
+      cap.querySelectorAll('.hero-slide-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          goToSlide(Number(dot.dataset.slide));
+          restartHeroAuto();
+        });
+      });
+    };
+
+    const goToSlide = (idx) => {
+      heroSlideIdx = (idx + heroSlides.length) % heroSlides.length;
+      imgs.forEach((im, i) => im.classList.toggle('is-active', i === heroSlideIdx));
+      updateHeroCaption(heroSlideIdx);
+    };
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stopHeroAuto = () => {
+      if (heroTimer) {
+        clearInterval(heroTimer);
+        heroTimer = null;
+      }
+    };
+    const restartHeroAuto = () => {
+      stopHeroAuto();
+      if (reduceMotion || heroSlides.length <= 1) return;
+      heroTimer = setInterval(() => goToSlide(heroSlideIdx + 1), 5200);
+    };
+
+    updateHeroCaption(heroSlideIdx);
+    restartHeroAuto();
+
+    heroFrame.onmouseenter = stopHeroAuto;
+    heroFrame.onmouseleave = restartHeroAuto;
+    heroFrame.onfocus = stopHeroAuto;
+    heroFrame.onblur = restartHeroAuto;
+
+    const openHero = () => {
+      const current = heroSlides[heroSlideIdx];
+      const realIdx = Math.max(0, allPhotos.findIndex((item) => item.id === current.id));
+      openLightbox(allPhotos, realIdx, heroFrame);
+    };
     heroFrame.onclick = openHero;
     heroFrame.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -230,9 +294,14 @@
             <div class="photo-card__media" data-idx="${idx}" role="button" tabindex="0" aria-label="View ${escapeHtml(p.title)}">
               <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt || p.title)}" style="object-position:${escapeHtml(p.pos || 'center')};" loading="lazy">
               ${badge}
-              <button type="button" class="photo-card__save" data-save-id="${escapeHtml(p.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove from saved' : 'Save frame'}">
-                <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              </button>
+              <div class="photo-card__actions">
+                <button type="button" class="photo-card__action-btn photo-card__share" data-share-idx="${idx}" aria-label="Share ${escapeHtml(p.title)} as image" title="Share">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                </button>
+                <button type="button" class="photo-card__action-btn photo-card__save" data-save-id="${escapeHtml(p.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Remove from saved' : 'Save frame'}" title="${isSaved ? 'Saved' : 'Save'}">
+                  <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </button>
+              </div>
             </div>
             <figcaption>
               <div class="photo-card__row">
@@ -247,7 +316,7 @@
 
       grid.querySelectorAll('.photo-card__media').forEach((media) => {
         const open = (e) => {
-          if (e.target.closest('.photo-card__save')) return;
+          if (e.target.closest('.photo-card__actions')) return;
           openLightbox(list, Number(media.dataset.idx), media);
         };
         media.addEventListener('click', open);
@@ -255,6 +324,16 @@
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             open(e);
+          }
+        });
+      });
+
+      grid.querySelectorAll('.photo-card__share').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const p = list[Number(btn.dataset.shareIdx)];
+          if (p && window.EmadPhotoShare) {
+            window.EmadPhotoShare.open(p);
           }
         });
       });
@@ -312,6 +391,7 @@
           <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" alt="">
           <div>
             <div class="bridge-note__name">${escapeHtml(window.EMAD_DATA.profile.name)}</div>
+            <div class="bridge-note__handle">${escapeHtml(window.EMAD_DATA.profile.handle)}</div>
           </div>
         </div>
         <p class="bridge-note__text">${escapeHtml(n.text)}</p>
@@ -436,15 +516,22 @@
       msgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const nameEl = document.getElementById('msg-name');
-        const contactEl = document.getElementById('msg-contact');
         const bodyEl = document.getElementById('msg-body');
         const statusEl = document.getElementById('msg-status');
         const submitBtn = document.getElementById('msg-submit-btn');
 
+        const senderName = nameEl.value.trim();
         const body = bodyEl.value.trim();
+        if (!senderName) {
+          statusEl.textContent = 'Please enter your name.';
+          statusEl.className = 'msg-form__status mono is-err';
+          nameEl.focus();
+          return;
+        }
         if (!body) {
           statusEl.textContent = 'Write a message first.';
           statusEl.className = 'msg-form__status mono is-err';
+          bodyEl.focus();
           return;
         }
         submitBtn.disabled = true;
@@ -455,8 +542,8 @@
             throw new Error('Messaging unavailable offline');
           }
           await window.EmadSupabase.sendMessage({
-            senderName: nameEl.value.trim(),
-            contactInfo: contactEl.value.trim(),
+            senderName,
+            contactInfo: null,
             body
           });
           msgForm.reset();
@@ -494,6 +581,7 @@
                   <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" alt="">
                   <div>
                     <div class="bridge-note__name">${escapeHtml(window.EMAD_DATA.profile.name)}</div>
+                    <div class="bridge-note__handle">${escapeHtml(window.EMAD_DATA.profile.handle)}</div>
                   </div>
                 </div>
                 <p class="bridge-note__text">${escapeHtml(n.text)}</p>

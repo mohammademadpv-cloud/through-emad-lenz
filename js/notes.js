@@ -65,8 +65,10 @@
   }
 
   function updateStats() {
-    document.getElementById('stat-notes').textContent = String(notes.length);
-    document.getElementById('stat-photos').textContent = String(totalPhotosCount);
+    const notesEl = document.getElementById('stat-notes');
+    const photosEl = document.getElementById('stat-photos');
+    if (notesEl) notesEl.textContent = String(notes.length);
+    if (photosEl) photosEl.textContent = String(totalPhotosCount);
   }
 
   function renderTopics() {
@@ -152,9 +154,7 @@
             <img class="tweet-card__avatar" src="${escapeHtml(profile.avatar)}" alt="">
             <div class="tweet-card__identity">
               <span class="tweet-card__name">${escapeHtml(profile.name)}</span>
-              <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
-              </svg>
+              <span class="tweet-card__handle">${escapeHtml(profile.handle)}</span>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:0.2rem;">
@@ -341,12 +341,8 @@
       <div class="thread-post__head">
         <img class="thread-post__avatar" src="${escapeHtml(profile.avatar)}" alt="${escapeHtml(profile.name)}">
         <div class="thread-post__id">
-          <div class="thread-post__name-row">
-            <span class="thread-post__name">${escapeHtml(profile.name)}</span>
-            <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/>
-            </svg>
-          </div>
+          <span class="thread-post__name">${escapeHtml(profile.name)}</span>
+          <span class="thread-post__handle">${escapeHtml(profile.handle)}</span>
         </div>
       </div>
       <p class="thread-post__body">${renderRichText(n.text)}</p>
@@ -430,9 +426,7 @@
         const avatarHtml = isOwnerReply
           ? `<img class="thread-reply__avatar thread-reply__avatar--owner" src="${escapeHtml(profile.avatar)}" alt="${escapeHtml(author)}">`
           : `<span class="thread-reply__avatar" aria-hidden="true">${escapeHtml(initial)}</span>`;
-        const badgeHtml = isOwnerReply
-          ? `<svg class="verified-badge" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg>`
-          : '';
+        const badgeHtml = '';
         return `
           <div class="thread-reply">
             <div class="thread-reply__gutter">
@@ -477,10 +471,8 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const profile = window.EMAD_DATA.profile;
-    document.getElementById('profile-avatar').src = profile.avatar;
-    document.getElementById('composer-avatar').src = profile.avatar;
-    document.getElementById('profile-name').textContent = profile.name;
-    document.getElementById('profile-bio').textContent = profile.bio;
+    const composerAvatar = document.getElementById('composer-avatar');
+    if (composerAvatar) composerAvatar.src = profile.avatar;
 
     const composerForm = document.getElementById('composer-form');
     const syncOwnerUI = (_session, ownerFlag) => {

@@ -289,14 +289,14 @@
     ctx.restore();
 
     const nameX = leftX + avSize + 24;
-    const nameY = y + avSize / 2 + 10;
-    ctx.font = '700 32px "SK-Modernist", sans-serif';
+    ctx.font = '700 31px "SK-Modernist", sans-serif';
     ctx.fillStyle = t.ink;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(profile.name, nameX, nameY);
+    ctx.fillText(profile.name, nameX, y + 36);
 
-    const nameW = ctx.measureText(profile.name).width;
-    drawVerifiedBadge(ctx, nameX + nameW + 24, y + avSize / 2, 28, t.badge);
+    ctx.font = '400 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = t.subtle;
+    ctx.fillText(profile.handle || '@mohammademadpv', nameX, y + 66);
 
     // Subtle viewfinder mark top-right
     drawViewfinderMark(ctx, cx + cardW - innerPadX - 34, y + (avSize - 34) / 2, 34, t.subtle);

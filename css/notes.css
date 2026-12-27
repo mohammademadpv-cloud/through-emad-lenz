@@ -2,65 +2,11 @@
 
 .notes-shell {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 620px) minmax(200px, 260px);
-  gap: clamp(1.25rem, 3vw, 2.75rem);
+  grid-template-columns: minmax(0, 660px) minmax(220px, 280px);
+  justify-content: center;
+  gap: clamp(1.5rem, 3.5vw, 3.25rem);
   align-items: start;
   padding-top: clamp(2rem, 4vw, 3.25rem);
-}
-
-/* Left profile rail — matches overall site card language */
-.profile-card {
-  position: sticky;
-  top: calc(var(--header-h) + 1.5rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-card);
-}
-
-.profile-card__avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-bottom: 1rem;
-  background: var(--surface-muted);
-}
-
-.profile-card__name {
-  margin: 0 0 0.55rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.profile-card__bio {
-  margin: 0 0 1.2rem;
-  font-size: 0.94rem;
-  line-height: 1.52;
-  color: var(--ink-muted);
-}
-
-.profile-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-.profile-stat__val {
-  display: block;
-  font-weight: 700;
-  font-size: 1.08rem;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.profile-stat__lbl {
-  font-size: 0.78rem;
-  color: var(--ink-subtle);
 }
 
 .verified-badge {
@@ -342,9 +288,9 @@
 
 .tweet-card__identity {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.42rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
   min-width: 0;
 }
 
@@ -352,12 +298,14 @@
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .tweet-card__handle {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--ink-subtle);
+  line-height: 1.25;
 }
 
 /* Minimal crisp mark in top-right (inspired by reference card balance) */
@@ -971,29 +919,6 @@
     grid-template-columns: minmax(0, 640px) minmax(210px, 260px);
     justify-content: center;
   }
-
-  .profile-card {
-    grid-column: 1 / -1;
-    position: static;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.5rem 1.25rem;
-    align-items: center;
-  }
-
-  .profile-card__avatar {
-    grid-row: 1 / 4;
-    margin-bottom: 0;
-  }
-
-  .profile-card__bio {
-    margin-bottom: 0.5rem;
-  }
-
-  .profile-stats {
-    grid-column: 1 / -1;
-    margin-top: 0.75rem;
-  }
 }
 
 @media (max-width: 780px) {
@@ -1003,14 +928,6 @@
 
   .notes-rail {
     position: static;
-  }
-
-  .profile-card {
-    grid-template-columns: 1fr;
-  }
-
-  .profile-card__avatar {
-    grid-row: auto;
   }
 
   .tweet-token {
