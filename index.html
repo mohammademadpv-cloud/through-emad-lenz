@@ -94,82 +94,11 @@
     </section>
     <div class="container hero-caption-line" id="hero-caption-line"></div>
 
-    <!-- 2. Selected sequence -->
-    <section class="pg-section" aria-labelledby="seq-heading">
-      <div class="container">
-        <div class="pg-section__head">
-          <h2 class="pg-section__title" id="seq-heading">Selected frames</h2>
-          <p class="pg-section__sub">Three studies in geometry, shade, and distance. Click any frame to inspect it full-screen.</p>
-        </div>
-        <div class="sequence-grid" id="sequence-grid"></div>
-      </div>
-    </section>
-
-    <!-- 3. Pair study (compare at matching scale) -->
-    <section class="pg-section" aria-labelledby="compare-heading">
-      <div class="container">
-        <div class="pg-section__head">
-          <h2 class="pg-section__title" id="compare-heading">Compare two frames</h2>
-          <p class="pg-section__sub">Hold one photograph steady and swap its partner beside it to read how light shifts the mood.</p>
-        </div>
-
-        <div class="compare-grid">
-          <figure class="compare-card">
-            <div class="compare-card__frame">
-              <img id="compare-left-img" src="" alt="">
-            </div>
-            <figcaption class="compare-card__info">
-              <strong id="compare-left-title"></strong>
-              <span class="mono" id="compare-left-meta" style="font-size:0.78rem;color:var(--ink-subtle);"></span>
-            </figcaption>
-          </figure>
-          <figure class="compare-card">
-            <div class="compare-card__frame">
-              <img id="compare-right-img" src="" alt="">
-            </div>
-            <figcaption class="compare-card__info">
-              <strong id="compare-right-title"></strong>
-              <span class="mono" id="compare-right-meta" style="font-size:0.78rem;color:var(--ink-subtle);"></span>
-            </figcaption>
-          </figure>
-        </div>
-
-        <div class="compare-bar">
-          <p class="compare-bar__note" id="compare-observation"></p>
-          <div class="compare-choices" id="compare-choices" role="group" aria-label="Choose comparison frame"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Crop / Detail study -->
-    <section class="pg-section" aria-labelledby="detail-heading">
-      <div class="container">
-        <div class="pg-section__head">
-          <h2 class="pg-section__title" id="detail-heading">Closer look</h2>
-          <p class="pg-section__sub">Where a cropped frame lives inside its uncropped original.</p>
-        </div>
-        <div class="detail-study">
-          <div class="detail-study__source" id="detail-source-btn" role="button" tabindex="0" aria-label="Open full uncropped photograph">
-            <img id="detail-full-img" src="" alt="">
-            <div class="detail-study__marker" aria-hidden="true"></div>
-          </div>
-          <div class="detail-study__right">
-            <div class="detail-study__crop" id="detail-crop-btn" role="button" tabindex="0" aria-label="Inspect enlarged detail in viewer">
-              <img id="detail-crop-img" src="" alt="">
-            </div>
-            <p class="detail-study__text" id="detail-note"></p>
-            <div class="mono" id="detail-meta" style="font-size:0.8rem;color:var(--ink-subtle);"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Full Archive (Filter + Grid/Index + Upload + Saved Shortlist) -->
+    <!-- 2. Archive -->
     <section class="pg-section" id="archive" aria-labelledby="archive-heading">
       <div class="container">
         <div class="pg-section__head">
-          <h2 class="pg-section__title" id="archive-heading">Photo archive</h2>
-          <p class="pg-section__sub">Filter by subject, save favorites, or switch between frames and an index list.</p>
+          <h2 class="pg-section__title" id="archive-heading">Archive</h2>
         </div>
 
         <div class="archive-controls">
@@ -201,35 +130,41 @@
       </div>
     </section>
 
-    <!-- 6. Notes Bridge -->
+    <!-- 3. Notes Bridge -->
     <section class="pg-section" aria-labelledby="notes-bridge-heading">
       <div class="container bridge-grid">
         <div>
-          <h2 class="pg-section__title" id="notes-bridge-heading">Short notes</h2>
-          <p class="pg-section__sub" style="margin:0.85rem 0 1.5rem;">Quick thoughts, camera notes, and everyday lines live in their own clean feed — separate from the gallery.</p>
-          <a class="btn-outline" href="notes.html">Open Notes tab</a>
+          <h2 class="pg-section__title" id="notes-bridge-heading" style="margin-bottom:1.25rem;">Short notes</h2>
+          <a class="btn-outline" href="notes.html">Open Notes</a>
         </div>
         <div class="bridge-cards" id="notes-preview-cards"></div>
       </div>
     </section>
 
-    <!-- 7. Music Bridge -->
+    <!-- 4. Music Bridge -->
     <section class="pg-section" aria-labelledby="music-bridge-heading">
       <div class="container">
         <div class="pg-section__head">
           <h2 class="pg-section__title" id="music-bridge-heading">On rotation</h2>
-          <a class="btn-outline" href="music.html">Open Music tab</a>
+          <a class="btn-outline" href="music.html">Open Music</a>
         </div>
         <div class="bridge-music" id="music-preview-card"></div>
       </div>
     </section>
 
-    <!-- 8. Contact -->
+    <!-- 5. About -->
+    <section class="pg-section" id="about" aria-labelledby="about-heading">
+      <div class="container about-section">
+        <h2 class="pg-section__title" id="about-heading">About</h2>
+        <p class="about-section__text">I’m Emad. I shoot everyday light, quiet streets, and places I don’t want to forget. This site keeps those frames together alongside short notes and the music playing in the background.</p>
+      </div>
+    </section>
+
+    <!-- 6. Contact -->
     <section class="pg-section" id="contact" aria-labelledby="contact-heading">
       <div class="container contact-section">
         <div class="contact-section__head">
           <h2 class="pg-section__title" id="contact-heading">Contact</h2>
-          <p class="pg-section__sub">Find me elsewhere or send a message on any of the links below.</p>
         </div>
 
         <ul class="contact-links">

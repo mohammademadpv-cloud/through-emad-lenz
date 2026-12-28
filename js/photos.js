@@ -1,4 +1,4 @@
-/* Photography page logic: gallery, comparison, detail study, lightbox, upload studio, bridges */
+/* Photography page logic: hero slideshow, archive, lightbox, bridges */
 (function () {
   const { showToast, escapeHtml } = window.EmadShell;
   const SAVED_KEY = 'emad_lenz_saved_photos';
@@ -13,7 +13,6 @@
   let lbList = [];
   let lbIndex = 0;
   let lastTriggerEl = null;
-  let comparePartnerIdx = 0;
   let heroTimer = null;
   let heroSlideIdx = 0;
 
@@ -55,7 +54,7 @@
     allPhotos = [...mappedUploads, ...window.EMAD_DATA.photos];
   }
 
-  function renderHeroAndEditorial() {
+  function renderHero() {
     if (!allPhotos.length) return;
     // Curated selection of wide/balanced frames for the minimal hero slideshow
     const preferredIds = ['sample_01', 'sample_02', 'sample_03', 'sample_09'];
@@ -148,104 +147,6 @@
         openHero();
       }
     };
-
-    // 2. Selected sequence (picks 3 distinct curated frames)
-    const seqItems = window.EMAD_DATA.photos.slice(1, 4);
-    const seqGrid = document.getElementById('sequence-grid');
-    seqGrid.innerHTML = seqItems.map((p) => {
-      const idx = allPhotos.findIndex((item) => item.id === p.id);
-      return `
-        <figure class="seq-card" data-open-idx="${idx}" tabindex="0" role="button" aria-label="Open ${escapeHtml(p.title)}">
-          <div class="seq-card__frame">
-            <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt || p.title)}" style="object-position:${escapeHtml(p.pos || 'center')};" loading="lazy">
-          </div>
-          <figcaption class="seq-card__cap">
-            <span class="seq-card__name">${escapeHtml(p.title)}</span>
-            <span class="seq-card__meta">${escapeHtml(p.camera || p.date || '')}</span>
-          </figcaption>
-        </figure>
-      `;
-    }).join('');
-    seqGrid.querySelectorAll('.seq-card').forEach((card) => {
-      const open = () => openLightbox(allPhotos, Number(card.dataset.openIdx), card);
-      card.addEventListener('click', open);
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open();
-        }
-      });
-    });
-
-    // 3. Pair study (compare fixed anchor vs selectable partner)
-    const anchor = window.EMAD_DATA.photos[4] || window.EMAD_DATA.photos[0];
-    const partners = [
-      window.EMAD_DATA.photos[5],
-      window.EMAD_DATA.photos[6],
-      window.EMAD_DATA.photos[7]
-    ].filter(Boolean);
-
-    const observations = [
-      'Both frames work with negative space, yet one anchors on sharp architectural shadow while the partner opens into softer tone.',
-      'Placing these side by side shows how a change in distance shifts attention from texture to posture and street rhythm.',
-      'Warm light versus cool shade at identical frame width changes how fast the eye moves from subject to edge.'
-    ];
-
-    document.getElementById('compare-left-img').src = anchor.src;
-    document.getElementById('compare-left-img').alt = anchor.alt || anchor.title;
-    document.getElementById('compare-left-img').style.objectPosition = anchor.pos || 'center';
-    document.getElementById('compare-left-title').textContent = anchor.title;
-    document.getElementById('compare-left-meta').textContent = anchor.series;
-
-    const applyPartner = (i) => {
-      comparePartnerIdx = i;
-      const p = partners[i];
-      if (!p) return;
-      document.getElementById('compare-right-img').src = p.src;
-      document.getElementById('compare-right-img').alt = p.alt || p.title;
-      document.getElementById('compare-right-img').style.objectPosition = p.pos || 'center';
-      document.getElementById('compare-right-title').textContent = p.title;
-      document.getElementById('compare-right-meta').textContent = p.series;
-      document.getElementById('compare-observation').textContent = observations[i % observations.length];
-      document.querySelectorAll('#compare-choices .chip').forEach((btn, idx) => {
-        btn.setAttribute('aria-pressed', String(idx === i));
-      });
-    };
-
-    const choiceBox = document.getElementById('compare-choices');
-    choiceBox.innerHTML = partners.map((p, idx) =>
-      `<button type="button" class="chip" data-partner="${idx}" aria-pressed="${idx === comparePartnerIdx}">${escapeHtml(p.title)}</button>`
-    ).join('');
-    choiceBox.querySelectorAll('.chip').forEach((btn) => {
-      btn.addEventListener('click', () => applyPartner(Number(btn.dataset.partner)));
-    });
-    applyPartner(comparePartnerIdx);
-
-    // 4. Closer look (crop detail paired with original)
-    const detailPhoto = window.EMAD_DATA.photos[8] || window.EMAD_DATA.photos[0];
-    const detailIdx = allPhotos.findIndex((p) => p.id === detailPhoto.id);
-    document.getElementById('detail-full-img').src = detailPhoto.src;
-    document.getElementById('detail-full-img').alt = detailPhoto.alt || detailPhoto.title;
-    document.getElementById('detail-crop-img').src = detailPhoto.src;
-    document.getElementById('detail-crop-img').alt = `Enlarged center detail of ${detailPhoto.title}`;
-    document.getElementById('detail-note').textContent = detailPhoto.caption || 'Tighter framing reveals repeating geometry and grain that disappear at full width. Click either frame to inspect the complete uncropped photograph.';
-    document.getElementById('detail-meta').textContent = [
-      detailPhoto.title,
-      detailPhoto.camera,
-      detailPhoto.photographer ? `Sample photo by ${detailPhoto.photographer} (Unsplash)` : ''
-    ].filter(Boolean).join(' · ');
-
-    ['detail-source-btn', 'detail-crop-btn'].forEach((id) => {
-      const el = document.getElementById(id);
-      const open = () => openLightbox(allPhotos, detailIdx, el);
-      el.onclick = open;
-      el.onkeydown = (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open();
-        }
-      };
-    });
   }
 
   function getFilteredPhotos() {
@@ -295,7 +196,7 @@
       indexWrap.hidden = true;
 
       if (!list.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-muted);padding:2rem 0;">No frames match this filter yet. Try clearing the filter or upload a new photograph.</p>`;
+        grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-muted);padding:2rem 0;">No photos here yet.</p>`;
         return;
       }
 
@@ -428,7 +329,7 @@
           <span class="bridge-music__meta">${escapeHtml(leadTrack.mood)} · ${window.EmadShell.formatTime(leadTrack.duration)}</span>
           <h3>${escapeHtml(leadTrack.title)}</h3>
           <p class="bridge-music__artist">${escapeHtml(leadTrack.artist)}</p>
-          <a class="btn-solid" href="music.html">Listen in Music tab</a>
+          <a class="btn-solid" href="music.html">Listen</a>
         </div>
       `;
     }
@@ -529,7 +430,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     // Render curated seed photos synchronously first to eliminate blank initial paint
     allPhotos = [...window.EMAD_DATA.photos];
-    renderHeroAndEditorial();
+    renderHero();
     renderFilters();
     renderArchive();
     renderBridges();
@@ -594,7 +495,7 @@
         ]);
         if (remotePhotos && remotePhotos.length) {
           allPhotos = remotePhotos;
-          renderHeroAndEditorial();
+          renderHero();
           renderArchive();
         }
         if (remoteNotes && remoteNotes.length) {
@@ -626,7 +527,7 @@
                 <span class="bridge-music__meta">${escapeHtml(leadTrack.mood)} · ${window.EmadShell.formatTime(leadTrack.duration)}</span>
                 <h3>${escapeHtml(leadTrack.title)}</h3>
                 <p class="bridge-music__artist">${escapeHtml(leadTrack.artist)}</p>
-                <a class="btn-solid" href="music.html">Listen in Music tab</a>
+                <a class="btn-solid" href="music.html">Listen</a>
               </div>
             `;
           }

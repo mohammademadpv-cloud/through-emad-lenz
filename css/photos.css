@@ -147,195 +147,7 @@
   line-height: 1.55;
 }
 
-/* 2. Selected sequence (editorial run with deliberate scale variation) */
-.sequence-grid {
-  display: grid;
-  grid-template-columns: 1.35fr 0.95fr 1fr;
-  gap: clamp(1rem, 2.2vw, 2rem);
-  align-items: end;
-}
-
-.seq-card {
-  margin: 0;
-  cursor: zoom-in;
-}
-
-.seq-card__frame {
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-}
-
-.seq-card__frame img {
-  width: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 550ms var(--ease-out);
-}
-
-.seq-card:nth-child(1) .seq-card__frame img {
-  aspect-ratio: 4 / 3;
-}
-
-.seq-card:nth-child(2) .seq-card__frame img {
-  aspect-ratio: 3 / 4;
-}
-
-.seq-card:nth-child(3) .seq-card__frame img {
-  aspect-ratio: 4 / 4.2;
-}
-
-.seq-card:hover .seq-card__frame img {
-  transform: scale(1.028);
-}
-
-.seq-card__cap {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-top: 0.7rem;
-}
-
-.seq-card__name {
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: -0.015em;
-}
-
-.seq-card__meta {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--ink-subtle);
-  white-space: nowrap;
-}
-
-/* 3. Pair study (Choice / Comparison at matching scale) */
-.compare-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1rem, 2.5vw, 2.2rem);
-  align-items: start;
-}
-
-.compare-card {
-  margin: 0;
-}
-
-.compare-card__frame {
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface-muted);
-  aspect-ratio: 4 / 3;
-}
-
-.compare-card__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 280ms var(--ease-out);
-}
-
-.compare-card__info {
-  margin-top: 0.75rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.compare-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding: 1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.compare-bar__note {
-  margin: 0;
-  font-size: 0.94rem;
-  color: var(--ink-muted);
-  max-width: 56ch;
-}
-
-.compare-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-/* 4. Crop / Detail study */
-.detail-study {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: clamp(1.25rem, 3vw, 3rem);
-  align-items: center;
-}
-
-.detail-study__source {
-  position: relative;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface-muted);
-  cursor: zoom-in;
-}
-
-.detail-study__source img {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-
-.detail-study__marker {
-  position: absolute;
-  left: 34%;
-  top: 24%;
-  width: 30%;
-  height: 44%;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-}
-
-.detail-study__right {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.detail-study__crop {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface-muted);
-  position: relative;
-  cursor: zoom-in;
-}
-
-.detail-study__crop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 49% 46%;
-  transform: scale(2.15);
-  transform-origin: 49% 46%;
-}
-
-.detail-study__text {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.96rem;
-  line-height: 1.6;
-}
-
-/* 5. Main Archive (Filter + Grid/Index switch + Upload trigger) */
+/* 2. Archive (Filter + Grid/Index switch) */
 .archive-controls {
   display: flex;
   flex-wrap: wrap;
@@ -644,7 +456,24 @@
   color: var(--ink-subtle);
 }
 
-/* 8. Contact */
+/* 5. About */
+.about-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  align-items: baseline;
+}
+
+.about-section__text {
+  margin: 0;
+  max-width: 50ch;
+  font-size: clamp(1.08rem, 1.4vw, 1.28rem);
+  line-height: 1.62;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+}
+
+/* 6. Contact */
 .contact-section {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -906,16 +735,12 @@
     text-align: left;
   }
 
-  .sequence-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .detail-study,
   .bridge-grid,
+  .about-section,
   .contact-section {
     grid-template-columns: 1fr;
   }
@@ -930,8 +755,6 @@
     height: min(52svh, 420px);
   }
 
-  .sequence-grid,
-  .compare-grid,
   .gallery-grid,
   .bridge-music {
     grid-template-columns: 1fr;
