@@ -62,7 +62,7 @@
     if (!client) return null;
     const visitorId = getVisitorId();
     const [notesRes, repliesRes, likesRes] = await Promise.all([
-      client.from('notes').select('id,text,image_url,time_label,base_likes,pinned,is_sample,created_at').order('pinned', { ascending: false }).order('created_at', { ascending: false }),
+      client.from('notes').select('id,text,image_url,time_label,base_likes,pinned,created_at').order('pinned', { ascending: false }).order('created_at', { ascending: false }),
       client.from('note_replies').select('id,note_id,author,text,time_label,created_at').order('created_at', { ascending: true }),
       client.from('note_likes').select('note_id,visitor_id')
     ]);
@@ -91,7 +91,6 @@
       likes: (n.base_likes || 0) + (likeCounts.get(n.id) || 0),
       liked: visitorLiked.has(n.id),
       pinned: Boolean(n.pinned),
-      isSample: Boolean(n.is_sample),
       replies: repliesByNote.get(n.id) || []
     }));
   }
@@ -118,63 +117,6 @@
       .single();
     if (error) throw error;
     return { id: data.id, author: data.author, text: data.text, timeLabel: data.time_label };
-  }
-
-  async function uploadPublicFile(bucket, file, prefix) {
-    const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const path = `${prefix}-${Date.now()}.${ext}`;
-    const { error } = await client.storage.from(bucket).upload(path, file, { upsert: false, contentType: file.type || undefined });
-    if (error) throw error;
-    const { data } = client.storage.from(bucket).getPublicUrl(path);
-    return data.publicUrl;
-  }
-
-  async function createNote({ text, imageFile, timeLabel }) {
-    if (!client || !currentSession) throw new Error('Owner sign in required');
-    let imageUrl = null;
-    if (imageFile) {
-      imageUrl = await uploadPublicFile('note-media', imageFile, 'note');
-    }
-    const id = 'n_' + Date.now();
-    const { data, error } = await client
-      .from('notes')
-      .insert({
-        id,
-        text,
-        image_url: imageUrl,
-        time_label: timeLabel,
-        base_likes: 0,
-        pinned: false,
-        is_sample: false,
-        user_id: currentSession.user.id
-      })
-      .select('id,text,image_url,time_label,base_likes,pinned,is_sample,created_at')
-      .single();
-    if (error) throw error;
-    return {
-      id: data.id,
-      text: data.text,
-      image: data.image_url,
-      timeLabel: data.time_label,
-      createdAt: new Date(data.created_at).getTime(),
-      likes: 0,
-      liked: false,
-      pinned: false,
-      isSample: false,
-      replies: []
-    };
-  }
-
-  async function togglePinNote(noteId, nextPinned) {
-    if (!client) throw new Error('Supabase client unavailable');
-    const { error } = await client.from('notes').update({ pinned: nextPinned }).eq('id', noteId);
-    if (error) throw error;
-  }
-
-  async function deleteNote(noteId) {
-    if (!client) throw new Error('Supabase client unavailable');
-    const { error } = await client.from('notes').delete().eq('id', noteId);
-    if (error) throw error;
   }
 
   async function sendMessage({ senderName, contactInfo, body }) {

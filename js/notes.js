@@ -16,7 +16,7 @@
   let totalPhotosCount = 0;
 
   function loadNotes() {
-    // Clear any stale sample notes cached from older versions
+    // Clear legacy local note cache
     try { localStorage.removeItem(NOTES_KEY); } catch { /* ignore */ }
     notes = [];
   }

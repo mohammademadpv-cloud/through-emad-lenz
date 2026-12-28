@@ -7,7 +7,6 @@
 
   let allPhotos = [];
   let photosLoaded = false;
-  let userObjectUrls = [];
   let activeSeries = 'All';
   let showSavedOnly = false;
   let viewMode = 'grid'; // 'grid' | 'index'
@@ -293,29 +292,6 @@
     if (countEl) countEl.textContent = String(savedIds.size);
   }
 
-  function revokeUserUrls() {
-    userObjectUrls.forEach((u) => URL.revokeObjectURL(u));
-    userObjectUrls = [];
-  }
-
-  async function loadPhotos() {
-    revokeUserUrls();
-    const uploaded = await window.EmadDB.getPhotos();
-    uploaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-    const mappedUploads = uploaded.map((u) => {
-      const url = u.blob ? URL.createObjectURL(u.blob) : u.dataUrl;
-      if (u.blob) userObjectUrls.push(url);
-      return {
-        ...u,
-        src: url,
-        isUserUpload: true
-      };
-    });
-
-    allPhotos = [...mappedUploads, ...window.EMAD_DATA.photos];
-  }
-
   function renderHero() {
     if (!allPhotos.length) return;
     // Feature up to the first 4 live photographs in the minimal hero slideshow
@@ -345,9 +321,7 @@
 
     const updateHeroCaption = (idx) => {
       const slide = heroSlides[idx];
-      const sourceText = slide.isUserUpload
-        ? 'Uploaded by Emad'
-        : (slide.photographer || slide.date || '');
+      const sourceText = slide.photographer || slide.date || '';
       cap.innerHTML = `<span>${escapeHtml(slide.title)}</span>${sourceText ? `<span>${escapeHtml(sourceText)}</span>` : ''}`;
       dots.forEach((d, di) => d.setAttribute('aria-current', String(di === idx)));
     };
@@ -462,12 +436,10 @@
 
       grid.innerHTML = list.map((p, idx) => {
         const isSaved = savedIds.has(p.id);
-        const badge = p.isUserUpload ? '<span class="photo-card__badge">Uploaded</span>' : '';
         return `
           <figure class="photo-card">
             <div class="photo-card__media" data-idx="${idx}" role="button" tabindex="0" aria-label="View ${escapeHtml(p.title)}">
               <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt || p.title)}" style="object-position:${escapeHtml(p.pos || 'center')};" loading="lazy">
-              ${badge}
               <div class="photo-card__actions">
                 <button type="button" class="photo-card__action-btn photo-card__share" data-share-idx="${idx}" aria-label="Share ${escapeHtml(p.title)} as image" title="Share">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -482,11 +454,7 @@
                 <span class="photo-card__title">${escapeHtml(p.title)}</span>
                 <span class="photo-card__exif">${escapeHtml(p.series)}</span>
               </div>
-              <div class="photo-card__sub">${escapeHtml(
-                p.isUserUpload
-                  ? [p.location || p.date || '', 'Your frame'].filter(Boolean).join(' · ')
-                  : [p.location, p.date].filter(Boolean).join(' · ')
-              )}</div>
+              <div class="photo-card__sub">${escapeHtml([p.location, p.date].filter(Boolean).join(' · '))}</div>
             </figcaption>
           </figure>
         `;
@@ -535,7 +503,7 @@
           <td><span class="index-title">${escapeHtml(p.title)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.series)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.camera || '—')}</span></td>
-          <td><span class="index-mono">${p.isUserUpload ? 'Uploaded' : (p.photographer ? escapeHtml(p.photographer) : 'Original')}</span></td>
+          <td><span class="index-mono">${p.photographer ? escapeHtml(p.photographer) : 'Original'}</span></td>
         </tr>
       `).join('');
 
@@ -553,7 +521,7 @@
   }
 
   function renderBridges() {
-    // Clear any stale cached sample notes from older visits
+    // Clear legacy local note cache
     try { localStorage.removeItem(NOTES_KEY); } catch { /* ignore */ }
     const notesBox = document.getElementById('notes-preview-cards');
     if (notesBox) notesBox.innerHTML = '';
@@ -590,11 +558,7 @@
     document.getElementById('lb-exif').textContent = [p.location, p.camera, p.date].filter(Boolean).join(' · ');
 
     const credit = document.getElementById('lb-credit');
-    if (p.isUserUpload) {
-      credit.textContent = 'Uploaded locally';
-      credit.removeAttribute('href');
-      credit.hidden = false;
-    } else if (p.photographer) {
+    if (p.photographer) {
       credit.textContent = p.photographer;
       if (p.creditUrl) {
         credit.href = p.creditUrl;
@@ -682,9 +646,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    // Render curated seed photos synchronously first to eliminate blank initial paint
-    allPhotos = [...window.EMAD_DATA.photos];
-    renderHero();
+    // Initialize controls, then hydrate live photos and notes from Supabase
+    allPhotos = [];
     renderFilters();
     renderArchive();
     renderBridges();
