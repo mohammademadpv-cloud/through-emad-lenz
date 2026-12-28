@@ -6,6 +6,7 @@
   const LB_MUTE_KEY = 'emad_lenz_lb_muted';
 
   let allPhotos = [];
+  let photosLoaded = false;
   let userObjectUrls = [];
   let activeSeries = 'All';
   let showSavedOnly = false;
@@ -317,12 +318,8 @@
 
   function renderHero() {
     if (!allPhotos.length) return;
-    // Curated selection of wide/balanced frames for the minimal hero slideshow
-    const preferredIds = ['sample_01', 'sample_02', 'sample_03', 'sample_09'];
-    const heroSlides = preferredIds
-      .map((id) => allPhotos.find((p) => p.id === id))
-      .filter(Boolean);
-    if (!heroSlides.length) heroSlides.push(allPhotos[0]);
+    // Feature up to the first 4 live photographs in the minimal hero slideshow
+    const heroSlides = allPhotos.slice(0, 4);
     heroSlideIdx = heroSlideIdx % heroSlides.length;
 
     const heroFrame = document.getElementById('hero-frame');
@@ -350,7 +347,7 @@
       const slide = heroSlides[idx];
       const sourceText = slide.isUserUpload
         ? 'Uploaded by Emad'
-        : (slide.photographer ? `Sample photo · ${slide.photographer} / Unsplash` : (slide.date || ''));
+        : (slide.photographer || slide.date || '');
       cap.innerHTML = `<span>${escapeHtml(slide.title)}</span>${sourceText ? `<span>${escapeHtml(sourceText)}</span>` : ''}`;
       dots.forEach((d, di) => d.setAttribute('aria-current', String(di === idx)));
     };
@@ -457,7 +454,9 @@
       indexWrap.hidden = true;
 
       if (!list.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-muted);padding:2rem 0;">No photos here yet.</p>`;
+        grid.innerHTML = photosLoaded
+          ? `<p style="grid-column:1/-1;color:var(--ink-muted);padding:2rem 0;">No photos here yet.</p>`
+          : '';
         return;
       }
 
@@ -486,9 +485,7 @@
               <div class="photo-card__sub">${escapeHtml(
                 p.isUserUpload
                   ? [p.location || p.date || '', 'Your frame'].filter(Boolean).join(' · ')
-                  : p.photographer
-                    ? [p.location || p.date || '', 'Unsplash sample'].filter(Boolean).join(' · ')
-                    : [p.location, p.date].filter(Boolean).join(' · ')
+                  : [p.location, p.date].filter(Boolean).join(' · ')
               )}</div>
             </figcaption>
           </figure>
@@ -538,7 +535,7 @@
           <td><span class="index-title">${escapeHtml(p.title)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.series)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.camera || '—')}</span></td>
-          <td><span class="index-mono">${p.isUserUpload ? 'Uploaded' : (p.photographer ? escapeHtml(p.photographer + ' / Unsplash') : 'Original')}</span></td>
+          <td><span class="index-mono">${p.isUserUpload ? 'Uploaded' : (p.photographer ? escapeHtml(p.photographer) : 'Original')}</span></td>
         </tr>
       `).join('');
 
@@ -556,29 +553,10 @@
   }
 
   function renderBridges() {
-    // Latest 2 notes from localStorage or seed
-    let notes = window.EMAD_DATA.notes;
-    try {
-      const savedNotes = localStorage.getItem(NOTES_KEY);
-      if (savedNotes) notes = JSON.parse(savedNotes);
-    } catch {
-      /* fallback */
-    }
-    const topNotes = notes.slice(0, 2);
+    // Clear any stale cached sample notes from older visits
+    try { localStorage.removeItem(NOTES_KEY); } catch { /* ignore */ }
     const notesBox = document.getElementById('notes-preview-cards');
-    notesBox.innerHTML = topNotes.map((n) => `
-      <article class="bridge-note">
-        <div class="bridge-note__head">
-          <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" alt="">
-          <div>
-            <div class="bridge-note__name">${escapeHtml(window.EMAD_DATA.profile.name)}</div>
-            <div class="bridge-note__handle">${escapeHtml(window.EMAD_DATA.profile.handle)}</div>
-          </div>
-        </div>
-        <p class="bridge-note__text">${escapeHtml(n.text)}</p>
-        <div class="bridge-note__time">${escapeHtml(n.timeLabel || '')}</div>
-      </article>
-    `).join('');
+    if (notesBox) notesBox.innerHTML = '';
   }
 
   /* Lightbox */
@@ -617,8 +595,12 @@
       credit.removeAttribute('href');
       credit.hidden = false;
     } else if (p.photographer) {
-      credit.textContent = `Sample photo by ${p.photographer} on Unsplash`;
-      credit.href = p.creditUrl || 'https://unsplash.com';
+      credit.textContent = p.photographer;
+      if (p.creditUrl) {
+        credit.href = p.creditUrl;
+      } else {
+        credit.removeAttribute('href');
+      }
       credit.hidden = false;
     } else {
       credit.textContent = '';
@@ -764,11 +746,12 @@
           window.EmadSupabase.fetchPhotos(),
           window.EmadSupabase.fetchNotesWithMeta()
         ]);
+        photosLoaded = true;
         if (remotePhotos && remotePhotos.length) {
           allPhotos = remotePhotos;
           renderHero();
-          renderArchive();
         }
+        renderArchive();
         if (remoteNotes && remoteNotes.length) {
           const notesBox = document.getElementById('notes-preview-cards');
           if (notesBox) {
@@ -788,8 +771,12 @@
           }
         }
       } catch {
-        /* keep local seed content gracefully */
+        photosLoaded = true;
+        renderArchive();
       }
+    } else {
+      photosLoaded = true;
+      renderArchive();
     }
 
     document.getElementById('view-grid-btn').addEventListener('click', (e) => {

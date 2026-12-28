@@ -5,6 +5,7 @@
   const MAX_LEN = 280;
 
   let notes = [];
+  let notesLoaded = false;
   let activeTab = 'all';
   let activeTag = '';
   let searchQuery = '';
@@ -12,19 +13,12 @@
   let pendingImageFile = null;
   let activeThreadId = null;
   let isOwnerMode = false;
-  let totalPhotosCount = window.EMAD_DATA.photos.length;
+  let totalPhotosCount = 0;
 
   function loadNotes() {
-    try {
-      const raw = localStorage.getItem(NOTES_KEY);
-      if (raw) {
-        notes = JSON.parse(raw);
-        return;
-      }
-    } catch {
-      /* fallback to seed */
-    }
-    notes = structuredClone(window.EMAD_DATA.notes);
+    // Clear any stale sample notes cached from older versions
+    try { localStorage.removeItem(NOTES_KEY); } catch { /* ignore */ }
+    notes = [];
   }
 
   function saveNotes() {
@@ -158,7 +152,7 @@
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:0.2rem;">
-            <span class="tweet-card__mark" title="Note">${n.isSample ? '<span class="mono" style="font-size:0.7rem;color:var(--ink-subtle);margin-right:0.3rem;">sample</span>' : ''}</span>
+            <span class="tweet-card__mark" title="Note"></span>
             ${menuHtml}
           </div>
         </div>
@@ -182,7 +176,9 @@
     const list = getFiltered();
     const box = document.getElementById('feed-list');
     if (!list.length) {
-      box.innerHTML = `<div class="empty-state">No notes match right now. Write a new note above or clear your filter.</div>`;
+      box.innerHTML = notesLoaded
+        ? `<div class="empty-state">No notes match right now.</div>`
+        : '';
       return;
     }
     box.innerHTML = list.map((n) => buildCardHtml(n, false)).join('');
@@ -485,7 +481,7 @@
       window.EmadSupabase.onAuthChange(syncOwnerUI);
     }
 
-    // Show starter notes immediately, then hydrate live from Supabase
+    // Load live notes and photo count from Supabase
     loadNotes();
     updateStats();
     renderTopics();
@@ -503,12 +499,13 @@
         if (remotePhotos && remotePhotos.length) {
           totalPhotosCount = remotePhotos.length;
         }
-        updateStats();
-        renderTopics();
-        renderFeed();
       } catch {
-        /* stay on seed fallback if offline */
+        /* leave empty gracefully if offline */
       }
+      notesLoaded = true;
+      updateStats();
+      renderTopics();
+      renderFeed();
 
       // Live updates via Supabase Realtime (notes, replies, and likes)
       if (window.EmadSupabase.subscribeNotesRealtime) {

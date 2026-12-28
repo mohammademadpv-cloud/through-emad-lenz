@@ -166,8 +166,7 @@
     ctx.fillStyle = t.ink;
     ctx.fillText(photo.title || 'Untitled', leftX, titleY);
 
-    const details = [photo.series, photo.location]
-      .filter((v) => v && !/sample|unsplash/i.test(v));
+    const details = [photo.series, photo.location].filter(Boolean);
     ctx.font = '400 19px "IBM Plex Mono", monospace';
     ctx.fillStyle = t.muted;
     ctx.fillText(details.join(' · ') || photo.series || '', leftX, metaY);
