@@ -238,18 +238,22 @@
     </div>
   </footer>
 
-  <!-- Lightbox viewer -->
+  <!-- Lightbox viewer (matches Share photo card museum-mat frame) -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer" hidden>
     <div class="lightbox__top">
       <span class="lightbox__counter" id="lb-counter"></span>
       <div class="lightbox__actions">
+        <button type="button" class="icon-btn lightbox__audio-btn" id="lb-audio-btn" aria-label="Mute photo song" title="Mute" hidden>
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
         <button type="button" class="icon-btn" id="lb-share-btn" aria-label="Share photo as card" title="Share photo card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         </button>
         <button type="button" class="icon-btn" id="lb-save-btn" aria-pressed="false" aria-label="Save photo to shortlist" title="Save">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         </button>
-        <button type="button" class="icon-btn" id="lb-close-btn" aria-label="Close viewer">
+        <button type="button" class="icon-btn" id="lb-close-btn" aria-label="Close viewer" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -259,27 +263,43 @@
       <button type="button" class="icon-btn lightbox__nav lightbox__nav--prev" id="lb-prev-btn" aria-label="Previous photograph">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       </button>
-      <div class="lightbox__media">
-        <img class="lightbox__img" id="lb-img" src="" alt="">
-        <button type="button" class="lightbox__audio-btn" id="lb-audio-btn" aria-label="Mute photo song" title="Mute" hidden>
-          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-        </button>
-      </div>
+
+      <figure class="lightbox__mat">
+        <div class="lightbox__print">
+          <img class="lightbox__img" id="lb-img" src="" alt="">
+        </div>
+        <figcaption class="lightbox__plaque">
+          <div class="lightbox__plaque-row">
+            <div class="lightbox__plaque-left">
+              <h3 class="lightbox__title" id="lb-title"></h3>
+              <div class="lightbox__meta" id="lb-exif"></div>
+            </div>
+            <div class="lightbox__plaque-right">
+              <div class="lightbox__brand">
+                <svg class="lightbox__brand-mark" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.5C2 3.12 3.12 2 4.5 2H13.5V5.8H5.8V13.5H2V4.5ZM26 23.5C26 24.88 24.88 26 23.5 26H14.5V22.2H22.2V14.5H26V23.5ZM14 8.7A5.3 5.3 0 1 0 14 19.3A5.3 5.3 0 1 0 14 8.7ZM14 11.7A2.3 2.3 0 1 1 14 16.3A2.3 2.3 0 1 1 14 11.7Z"/>
+                </svg>
+                <span>Through Emad’s Lenz</span>
+              </div>
+              <a class="lightbox__credit" id="lb-credit" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </div>
+          <p class="lightbox__caption" id="lb-caption"></p>
+        </figcaption>
+      </figure>
+
       <button type="button" class="icon-btn lightbox__nav lightbox__nav--next" id="lb-next-btn" aria-label="Next photograph">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
     </div>
 
-    <div class="lightbox__bottom">
-      <div>
-        <h3 class="lightbox__title" id="lb-title"></h3>
-        <p class="lightbox__caption" id="lb-caption"></p>
-      </div>
-      <div class="lightbox__meta">
-        <span id="lb-exif"></span>
-        <a class="lightbox__credit" id="lb-credit" href="#" target="_blank" rel="noopener noreferrer"></a>
-      </div>
+    <div class="lightbox__mobile-nav" aria-label="Browse photographs">
+      <button type="button" class="icon-btn" id="lb-m-prev-btn" aria-label="Previous photograph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="lb-m-next-btn" aria-label="Next photograph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
     </div>
   </div>
 </body>

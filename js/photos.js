@@ -652,14 +652,20 @@
       });
     }
     window.addEventListener('pagehide', stopPhotoAudio);
-    document.getElementById('lb-prev-btn').addEventListener('click', () => {
+    const goPrev = () => {
       lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
       updateLightbox();
-    });
-    document.getElementById('lb-next-btn').addEventListener('click', () => {
+    };
+    const goNext = () => {
       lbIndex = (lbIndex + 1) % lbList.length;
       updateLightbox();
-    });
+    };
+    document.getElementById('lb-prev-btn').addEventListener('click', goPrev);
+    document.getElementById('lb-next-btn').addEventListener('click', goNext);
+    const mPrev = document.getElementById('lb-m-prev-btn');
+    const mNext = document.getElementById('lb-m-next-btn');
+    if (mPrev) mPrev.addEventListener('click', goPrev);
+    if (mNext) mNext.addEventListener('click', goNext);
     document.getElementById('lb-share-btn').addEventListener('click', () => {
       const p = lbList[lbIndex];
       if (!p) return;
@@ -674,7 +680,9 @@
       updateLightbox();
     });
     lb.addEventListener('click', (e) => {
-      if (e.target === lb) closeLightbox();
+      if (e.target === lb || e.target.classList.contains('lightbox__stage')) {
+        closeLightbox();
+      }
     });
     document.addEventListener('keydown', (e) => {
       const shareModal = document.getElementById('photo-share-modal');
