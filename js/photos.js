@@ -48,7 +48,7 @@
   function parseSongTime(val) {
     if (val === null || val === undefined || val === '') return null;
     if (typeof val === 'number') return Number.isFinite(val) && val >= 0 ? val : null;
-    const str = String(val).trim();
+    const str = String(val).trim().replace(/s$/i, '').trim();
     if (!str) return null;
     if (str.includes(':')) {
       const parts = str.split(':').map(Number);
@@ -64,14 +64,17 @@
     const mapped = window.EMAD_DATA && window.EMAD_DATA.photoSongs
       ? window.EMAD_DATA.photoSongs[p.id]
       : null;
-    const rawSrc = p.song || (mapped && mapped.src) || '';
+    const fromPhoto = Boolean(p.song && String(p.song).trim());
+    const rawSrc = fromPhoto ? p.song : (mapped && mapped.src) || '';
     const trimmed = String(rawSrc).trim();
     if (!trimmed) return null;
     const src = /^(https?:|data:|blob:|\.?\/)/i.test(trimmed) || trimmed.includes('/')
       ? trimmed
       : `assets/music/${trimmed}`;
-    const start = parseSongTime(p.songStart !== undefined ? p.songStart : (mapped && mapped.start)) || 0;
-    const endRaw = parseSongTime(p.songEnd !== undefined ? p.songEnd : (mapped && mapped.end));
+    const rawStart = fromPhoto ? p.songStart : (mapped && mapped.start);
+    const rawEnd = fromPhoto ? p.songEnd : (mapped && mapped.end);
+    const start = parseSongTime(rawStart) || 0;
+    const endRaw = parseSongTime(rawEnd);
     const end = endRaw !== null && endRaw > start ? endRaw : null;
     return { src, start, end };
   }

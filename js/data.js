@@ -10,17 +10,13 @@ window.EMAD_DATA = {
     bio: 'Photographs and brief notes.'
   },
 
-  /* Optional song clips for full-screen photos.
-     Put your song file inside assets/music/ (for example: assets/music/night-drive.mp3).
-     Then add one line below using the photo's id (from `photos` below or from Supabase):
-       - src: filename inside assets/music/ (or full path like 'assets/music/song.mp3')
-       - start: start time in seconds or "m:ss" (optional, defaults to 0)
-       - end: end time in seconds or "m:ss" (optional, defaults to end of song)
+  /* Optional song clips for full-screen photos (fallback/local option).
+     The easiest way is right in Supabase:
+       1. Upload your audio file to Storage -> `music-media` and copy its public URL.
+       2. In Table Editor -> `photos`, fill in `song_url`, `song_start`, and `song_end` (both optional).
+     Or add local songs inside assets/music/ and list them below keyed by photo id:
+       'Pune-Bombay-highway': { src: 'assets/music/highway.mp3', start: '0:30', end: '1:00' },
      Most photos don't need an entry — photos without one show no speaker icon.
-
-     Example:
-     'sample_01': { src: 'assets/music/your-song.mp3', start: 12, end: 42 },
-     'Pune-Bombay-highway': { src: 'assets/music/highway.mp3', start: '0:30', end: '1:00' },
   */
   photoSongs: {
   },

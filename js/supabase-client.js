@@ -23,11 +23,21 @@
   /* Data queries */
   async function fetchPhotos() {
     if (!client) return null;
-    const { data, error } = await client
+    let { data, error } = await client
       .from('photos')
-      .select('id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order')
+      .select('id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order,song_url,song_start,song_end')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
+    if (error) {
+      // Fallback if optional song columns haven't been added in Supabase yet
+      const res = await client
+        .from('photos')
+        .select('id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+      data = res.data;
+      error = res.error;
+    }
     if (error || !data || !data.length) return null;
     return data.map((p) => ({
       id: p.id,
@@ -41,7 +51,10 @@
       alt: p.alt || p.title,
       caption: p.caption || '',
       photographer: p.photographer || '',
-      creditUrl: p.credit_url || ''
+      creditUrl: p.credit_url || '',
+      song: p.song_url || '',
+      songStart: p.song_start !== null && p.song_start !== undefined ? p.song_start : '',
+      songEnd: p.song_end !== null && p.song_end !== undefined ? p.song_end : ''
     }));
   }
 
