@@ -5,7 +5,7 @@ window.EMAD_DATA = {
   profile: {
     name: 'Emad',
     handle: '@mohammademadpv',
-    avatar: 'assets/photos/avatar-emad.jpg',
+    avatar: 'assets/photos/emad-avatar.jpg',
     bio: 'Photographs and brief notes.'
   },
 
