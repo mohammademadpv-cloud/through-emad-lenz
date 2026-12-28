@@ -1,13 +1,28 @@
 /* Curated starter data for Through Emad's Lenz.
    Sample photographs come from Unsplash (free license) with real photographer credits.
-   Sample notes and synth music sketches are labeled honestly until Emad replaces them.
+   Sample notes are labeled honestly until Emad replaces them.
 */
 window.EMAD_DATA = {
   profile: {
     name: 'Emad',
     handle: '@mohammademadpv',
     avatar: 'assets/photos/avatar-emad.jpg',
-    bio: 'Photographs, brief notes, and songs I play on repeat.'
+    bio: 'Photographs and brief notes.'
+  },
+
+  /* Optional song clips for full-screen photos.
+     Put your song file inside assets/music/ (for example: assets/music/night-drive.mp3).
+     Then add one line below using the photo's id (from `photos` below or from Supabase):
+       - src: filename inside assets/music/ (or full path like 'assets/music/song.mp3')
+       - start: start time in seconds or "m:ss" (optional, defaults to 0)
+       - end: end time in seconds or "m:ss" (optional, defaults to end of song)
+     Most photos don't need an entry — photos without one show no speaker icon.
+
+     Example:
+     'sample_01': { src: 'assets/music/your-song.mp3', start: 12, end: 42 },
+     'Pune-Bombay-highway': { src: 'assets/music/highway.mp3', start: '0:30', end: '1:00' },
+  */
+  photoSongs: {
   },
 
   photos: [
@@ -194,129 +209,6 @@ window.EMAD_DATA = {
       pinned: false,
       replies: [],
       isSample: true
-    }
-  ],
-
-  tracks: [
-    {
-      id: 'tr_vinyl',
-      title: 'Dust on Side A',
-      artist: 'Sample Synth Study 01',
-      mood: 'Late night',
-      duration: 168,
-      cover: 'assets/photos/album-vinyl.jpg',
-      coverCredit: 'Benji Dalton / Unsplash',
-      tint: 'rgba(72, 152, 132, 0.25)',
-      note: 'Warm electric-piano ninth chords tuned for slow evening edits.',
-      sourceLabel: 'Sample synth sketch · upload your own MP3 anytime',
-      synth: {
-        bpm: 66,
-        wave: 'triangle',
-        strum: 0.09,
-        chords: [
-          [50, 57, 60, 64, 67], // Dm9
-          [43, 55, 59, 64, 69], // G13
-          [48, 55, 59, 62, 67], // Cmaj9
-          [45, 55, 59, 61, 64]  // A7add9
-        ],
-        melody: [74, 72, 71, 69]
-      }
-    },
-    {
-      id: 'tr_clouds',
-      title: 'Soft Blue Ceiling',
-      artist: 'Sample Synth Study 02',
-      mood: 'Morning',
-      duration: 152,
-      cover: 'assets/photos/album-clouds.jpg',
-      coverCredit: 'Stacy / Unsplash',
-      tint: 'rgba(92, 134, 198, 0.24)',
-      note: 'Open, airy major voicings made for early light and coffee.',
-      sourceLabel: 'Sample synth sketch · upload your own MP3 anytime',
-      synth: {
-        bpm: 72,
-        wave: 'sine',
-        strum: 0.11,
-        chords: [
-          [53, 60, 64, 67, 69], // Fmaj9
-          [52, 59, 62, 67, 71], // Em7
-          [50, 57, 60, 64, 69], // Dm9
-          [48, 55, 59, 62, 67]  // Cmaj9
-        ],
-        melody: [76, 74, 72, 71]
-      }
-    },
-    {
-      id: 'tr_dusk',
-      title: 'Window at Dusk',
-      artist: 'Sample Synth Study 03',
-      mood: 'Rain',
-      duration: 184,
-      cover: 'assets/photos/album-dusk.jpg',
-      coverCredit: 'Md Mahdi / Unsplash',
-      tint: 'rgba(214, 138, 62, 0.22)',
-      note: 'Low, hushed minor chords for rainy streets and dark rooms.',
-      sourceLabel: 'Sample synth sketch · upload your own MP3 anytime',
-      synth: {
-        bpm: 60,
-        wave: 'triangle',
-        strum: 0.14,
-        chords: [
-          [45, 52, 55, 59, 64], // Am9
-          [41, 52, 55, 57, 60], // Fmaj9
-          [50, 57, 60, 64, 67], // Dm9
-          [40, 50, 55, 59, 62]  // E7sus4
-        ],
-        melody: [71, 69, 67, 64]
-      }
-    },
-    {
-      id: 'tr_prism',
-      title: 'Glass Refraction',
-      artist: 'Sample Synth Study 04',
-      mood: 'Focus',
-      duration: 162,
-      cover: 'assets/photos/album-prism.jpg',
-      coverCredit: 'Artem / Unsplash',
-      tint: 'rgba(130, 148, 178, 0.22)',
-      note: 'Even, steady harmonic cycle with bright bell overtones.',
-      sourceLabel: 'Sample synth sketch · upload your own MP3 anytime',
-      synth: {
-        bpm: 78,
-        wave: 'sine',
-        strum: 0.06,
-        chords: [
-          [51, 58, 62, 65, 70], // Ebmaj9
-          [48, 55, 58, 62, 67], // Cm9
-          [53, 60, 63, 67, 72], // Fm9
-          [46, 56, 60, 62, 65]  // Bb9
-        ],
-        melody: [77, 75, 74, 70]
-      }
-    },
-    {
-      id: 'tr_ocean',
-      title: 'Low Tide Ripples',
-      artist: 'Sample Synth Study 05',
-      mood: 'Late night',
-      duration: 196,
-      cover: 'assets/photos/album-ocean.jpg',
-      coverCredit: 'krzhck / Unsplash',
-      tint: 'rgba(209, 128, 72, 0.24)',
-      note: 'Warm golden-hour resonance drifting slowly across four bars.',
-      sourceLabel: 'Sample synth sketch · upload your own MP3 anytime',
-      synth: {
-        bpm: 58,
-        wave: 'sine',
-        strum: 0.16,
-        chords: [
-          [55, 62, 66, 69, 71], // Gmaj9
-          [54, 61, 64, 69, 73], // F#m7
-          [52, 59, 62, 66, 71], // Em9
-          [50, 57, 61, 64, 69]  // Dmaj9
-        ],
-        melody: [78, 74, 73, 71]
-      }
     }
   ]
 };

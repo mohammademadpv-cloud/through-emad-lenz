@@ -1,4 +1,4 @@
-/* IndexedDB persistence for user-uploaded photos & local audio tracks */
+/* IndexedDB persistence for user-uploaded photos */
 (function (global) {
   const DB_NAME = 'emad_lenz_db';
   const DB_VERSION = 1;
@@ -60,9 +60,6 @@
   global.EmadDB = {
     getPhotos: () => getAll('photos'),
     savePhoto: (item) => put('photos', item),
-    deletePhoto: (id) => remove('photos', id),
-    getTracks: () => getAll('tracks'),
-    saveTrack: (item) => put('tracks', item),
-    deleteTrack: (id) => remove('tracks', id)
+    deletePhoto: (id) => remove('photos', id)
   };
 })(window);

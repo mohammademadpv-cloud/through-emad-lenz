@@ -359,7 +359,7 @@
   color: var(--ink-muted);
 }
 
-/* 6 & 7. Editorial bridges to Notes and Music tabs */
+/* 3. Editorial bridge to Notes tab */
 .bridge-grid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
@@ -417,46 +417,7 @@
   color: var(--ink-subtle);
 }
 
-.bridge-music {
-  display: grid;
-  grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
-  gap: clamp(1.25rem, 3vw, 2.25rem);
-  align-items: center;
-  padding: clamp(1.25rem, 2.6vw, 2rem);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--line);
-}
-
-.bridge-music__art {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.32);
-}
-
-.bridge-music__info h3 {
-  margin: 0.35rem 0 0.25rem;
-  font-size: clamp(1.4rem, 2.5vw, 1.95rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.bridge-music__artist {
-  margin: 0 0 1rem;
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-}
-
-.bridge-music__meta {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--ink-subtle);
-}
-
-/* 5. About */
+/* 4. About */
 .about-section {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -661,11 +622,61 @@
   min-height: 0;
 }
 
+.lightbox__media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  max-width: min(100%, 1180px);
+  max-height: 100%;
+  min-height: 0;
+}
+
 .lightbox__img {
   max-width: min(100%, 1180px);
-  max-height: 74svh;
+  max-height: 68svh;
   object-fit: contain;
   border-radius: 4px;
+}
+
+.lightbox__audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #F3F3F1;
+  flex-shrink: 0;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.lightbox__audio-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox__audio-btn:active {
+  transform: scale(0.94);
+}
+
+.lightbox__audio-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lightbox__audio-btn .icon-sound-off {
+  display: none;
+}
+
+.lightbox__audio-btn.is-muted .icon-sound-on {
+  display: none;
+}
+
+.lightbox__audio-btn.is-muted .icon-sound-off {
+  display: block;
 }
 
 .lightbox__nav {
@@ -755,8 +766,7 @@
     height: min(52svh, 420px);
   }
 
-  .gallery-grid,
-  .bridge-music {
+  .gallery-grid {
     grid-template-columns: 1fr;
   }
 

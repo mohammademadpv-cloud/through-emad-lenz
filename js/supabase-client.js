@@ -164,84 +164,6 @@
     if (error) throw error;
   }
 
-  async function fetchTracks() {
-    if (!client) return null;
-    const { data, error } = await client
-      .from('tracks')
-      .select('id,title,artist,mood,duration,cover_url,cover_credit,audio_url,tint,note,source_label,synth,sort_order,user_id')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false });
-    if (error || !data || !data.length) return null;
-    return data.map((t) => ({
-      id: t.id,
-      title: t.title,
-      artist: t.artist,
-      mood: t.mood,
-      duration: t.duration || 180,
-      cover: t.cover_url,
-      coverCredit: t.cover_credit || '',
-      audioUrl: t.audio_url || null,
-      tint: t.tint || 'rgba(217, 56, 72, 0.16)',
-      note: t.note || '',
-      sourceLabel: t.source_label || (t.audio_url ? 'Streamed audio' : 'Sample synth sketch'),
-      synth: t.synth || null,
-      canDelete: Boolean(t.user_id)
-    }));
-  }
-
-  async function createTrack({ title, artist, mood, note, audioFile, coverFile }) {
-    if (!client || !currentSession) throw new Error('Owner sign in required');
-    let audioUrl = null;
-    let coverUrl = 'assets/photos/album-vinyl.jpg';
-    if (audioFile) {
-      audioUrl = await uploadPublicFile('music-media', audioFile, 'audio');
-    }
-    if (coverFile) {
-      coverUrl = await uploadPublicFile('music-media', coverFile, 'cover');
-    }
-    const id = 'tr_' + Date.now();
-    const { data, error } = await client
-      .from('tracks')
-      .insert({
-        id,
-        title,
-        artist,
-        mood,
-        note: note || '',
-        duration: 180,
-        cover_url: coverUrl,
-        audio_url: audioUrl,
-        tint: 'rgba(217, 56, 72, 0.16)',
-        source_label: audioUrl ? 'Uploaded track' : 'Custom synth sketch',
-        synth: global.EMAD_DATA && global.EMAD_DATA.tracks[0] ? global.EMAD_DATA.tracks[0].synth : null,
-        sort_order: 0,
-        user_id: currentSession.user.id
-      })
-      .select('id,title,artist,mood,duration,cover_url,audio_url,tint,note,source_label,synth,user_id')
-      .single();
-    if (error) throw error;
-    return {
-      id: data.id,
-      title: data.title,
-      artist: data.artist,
-      mood: data.mood,
-      duration: data.duration,
-      cover: data.cover_url,
-      audioUrl: data.audio_url,
-      tint: data.tint,
-      note: data.note,
-      sourceLabel: data.source_label,
-      synth: data.synth,
-      canDelete: true
-    };
-  }
-
-  async function deleteTrack(trackId) {
-    if (!client) throw new Error('Supabase client unavailable');
-    const { error } = await client.from('tracks').delete().eq('id', trackId);
-    if (error) throw error;
-  }
-
   async function sendMessage({ senderName, contactInfo, body }) {
     if (!client) throw new Error('Supabase client unavailable');
     const cleanBody = String(body || '').trim();
@@ -289,7 +211,6 @@
     fetchNotesWithMeta,
     toggleNoteLike,
     postReply,
-    fetchTracks,
     sendMessage,
     subscribeNotesRealtime
   };

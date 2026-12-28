@@ -3,6 +3,7 @@
   const { showToast, escapeHtml } = window.EmadShell;
   const SAVED_KEY = 'emad_lenz_saved_photos';
   const NOTES_KEY = 'emad_lenz_notes_v1';
+  const LB_MUTE_KEY = 'emad_lenz_lb_muted';
 
   let allPhotos = [];
   let userObjectUrls = [];
@@ -15,6 +16,263 @@
   let lastTriggerEl = null;
   let heroTimer = null;
   let heroSlideIdx = 0;
+
+  /* Optional looping song playback inside the full-screen lightbox */
+  const lbAudio = new Audio();
+  lbAudio.preload = 'auto';
+  lbAudio.playsInline = true;
+  let lbAudioToken = 0;
+  let lbLoopTimer = null;
+  let lbCurrentSong = null;
+  let lbCurrentPhotoId = null;
+  let lbUserMuted = loadLbMuted();
+  let lbAutoplayBlocked = false;
+
+  function loadLbMuted() {
+    try {
+      return sessionStorage.getItem(LB_MUTE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  function persistLbMuted(val) {
+    lbUserMuted = Boolean(val);
+    try {
+      sessionStorage.setItem(LB_MUTE_KEY, String(lbUserMuted));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
+  function parseSongTime(val) {
+    if (val === null || val === undefined || val === '') return null;
+    if (typeof val === 'number') return Number.isFinite(val) && val >= 0 ? val : null;
+    const str = String(val).trim();
+    if (!str) return null;
+    if (str.includes(':')) {
+      const parts = str.split(':').map(Number);
+      if (parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+      return parts.reduce((acc, n) => acc * 60 + n, 0);
+    }
+    const num = Number(str);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+
+  function resolvePhotoSong(p) {
+    if (!p) return null;
+    const mapped = window.EMAD_DATA && window.EMAD_DATA.photoSongs
+      ? window.EMAD_DATA.photoSongs[p.id]
+      : null;
+    const rawSrc = p.song || (mapped && mapped.src) || '';
+    const trimmed = String(rawSrc).trim();
+    if (!trimmed) return null;
+    const src = /^(https?:|data:|blob:|\.?\/)/i.test(trimmed) || trimmed.includes('/')
+      ? trimmed
+      : `assets/music/${trimmed}`;
+    const start = parseSongTime(p.songStart !== undefined ? p.songStart : (mapped && mapped.start)) || 0;
+    const endRaw = parseSongTime(p.songEnd !== undefined ? p.songEnd : (mapped && mapped.end));
+    const end = endRaw !== null && endRaw > start ? endRaw : null;
+    return { src, start, end };
+  }
+
+  function updateAudioButton() {
+    const btn = document.getElementById('lb-audio-btn');
+    if (!btn) return;
+    if (!lbCurrentSong) {
+      btn.hidden = true;
+      return;
+    }
+    const showMuted = lbUserMuted || lbAutoplayBlocked || lbAudio.paused;
+    btn.hidden = false;
+    btn.classList.toggle('is-muted', showMuted);
+    btn.setAttribute('aria-pressed', String(showMuted));
+    btn.setAttribute('aria-label', showMuted ? 'Unmute and play photo song' : 'Mute photo song');
+    btn.setAttribute('title', showMuted ? 'Unmute' : 'Mute');
+  }
+
+  function clearLbLoopTimer() {
+    if (lbLoopTimer) {
+      clearInterval(lbLoopTimer);
+      lbLoopTimer = null;
+    }
+  }
+
+  function stopPhotoAudio() {
+    lbAudioToken += 1;
+    clearLbLoopTimer();
+    lbCurrentSong = null;
+    lbCurrentPhotoId = null;
+    lbAutoplayBlocked = false;
+    lbAudio.onloadedmetadata = null;
+    lbAudio.onseeked = null;
+    lbAudio.ontimeupdate = null;
+    lbAudio.onended = null;
+    lbAudio.onerror = null;
+    lbAudio.pause();
+    lbAudio.volume = 1;
+    if (lbAudio.getAttribute('src')) {
+      lbAudio.removeAttribute('src');
+      lbAudio.load();
+    }
+    updateAudioButton();
+  }
+
+  function startPhotoAudio(song, { isUserGesture = false } = {}) {
+    stopPhotoAudio();
+    if (!song) return;
+
+    const token = lbAudioToken;
+    lbCurrentSong = song;
+    lbAutoplayBlocked = false;
+
+    const clipStart = song.start;
+    const clipEnd = song.end;
+    let awaitingInitialSeek = clipStart > 0;
+
+    const safeStartTime = () => {
+      if (Number.isFinite(lbAudio.duration) && lbAudio.duration > 0) {
+        return Math.min(clipStart, Math.max(0, lbAudio.duration - 0.1));
+      }
+      return clipStart;
+    };
+
+    const seekToStart = () => {
+      if (token !== lbAudioToken) return;
+      try {
+        lbAudio.currentTime = safeStartTime();
+      } catch {
+        /* ignore if not seekable yet */
+      }
+    };
+
+    const checkLoop = () => {
+      if (token !== lbAudioToken || lbAudio.paused) return;
+      if (awaitingInitialSeek) {
+        if (lbAudio.currentTime >= safeStartTime() - 0.25) {
+          awaitingInitialSeek = false;
+          lbAudio.volume = 1;
+        }
+        return;
+      }
+      if (clipEnd !== null && lbAudio.currentTime >= clipEnd) {
+        seekToStart();
+      }
+    };
+
+    lbAudio.onloadedmetadata = () => {
+      if (token !== lbAudioToken) return;
+      if (clipStart > 0) {
+        seekToStart();
+      } else {
+        awaitingInitialSeek = false;
+        lbAudio.volume = 1;
+      }
+    };
+
+    lbAudio.onseeked = () => {
+      if (token !== lbAudioToken) return;
+      if (awaitingInitialSeek) {
+        awaitingInitialSeek = false;
+        lbAudio.volume = 1;
+      }
+    };
+
+    lbAudio.ontimeupdate = checkLoop;
+
+    lbAudio.onended = () => {
+      if (token !== lbAudioToken || lbUserMuted || lbAutoplayBlocked) return;
+      seekToStart();
+      const p = lbAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+
+    lbAudio.onerror = () => {
+      if (token !== lbAudioToken) return;
+      clearLbLoopTimer();
+      lbAutoplayBlocked = true;
+      lbAudio.volume = 1;
+      updateAudioButton();
+    };
+
+    lbAudio.src = song.src;
+    lbAudio.volume = awaitingInitialSeek ? 0 : 1;
+
+    if (lbUserMuted && !isUserGesture) {
+      updateAudioButton();
+      return;
+    }
+
+    lbLoopTimer = setInterval(checkLoop, 100);
+    const playPromise = lbAudio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          if (token !== lbAudioToken) return;
+          lbAutoplayBlocked = false;
+          if (!awaitingInitialSeek) lbAudio.volume = 1;
+          updateAudioButton();
+        })
+        .catch((err) => {
+          if (token !== lbAudioToken) return;
+          if (err && err.name === 'AbortError') return;
+          clearLbLoopTimer();
+          lbAutoplayBlocked = true;
+          lbAudio.volume = 1;
+          updateAudioButton();
+        });
+    }
+    updateAudioButton();
+  }
+
+  function togglePhotoAudio() {
+    if (!lbCurrentSong) return;
+    if (lbUserMuted || lbAutoplayBlocked || lbAudio.paused) {
+      persistLbMuted(false);
+      lbAutoplayBlocked = false;
+      if (!lbAudio.getAttribute('src') || lbAudio.readyState < 1) {
+        const prevPhotoId = lbCurrentPhotoId;
+        startPhotoAudio(lbCurrentSong, { isUserGesture: true });
+        lbCurrentPhotoId = prevPhotoId;
+        return;
+      }
+      const clipStart = lbCurrentSong.start;
+      const clipEnd = lbCurrentSong.end;
+      const token = lbAudioToken;
+      if (lbAudio.readyState >= 1) {
+        if (lbAudio.currentTime < clipStart || (clipEnd !== null && lbAudio.currentTime >= clipEnd)) {
+          try { lbAudio.currentTime = clipStart; } catch { /* ignore */ }
+        }
+        lbAudio.volume = 1;
+      }
+      clearLbLoopTimer();
+      lbLoopTimer = setInterval(() => {
+        if (token !== lbAudioToken || lbAudio.paused) return;
+        if (clipEnd !== null && lbAudio.currentTime >= clipEnd) {
+          try { lbAudio.currentTime = clipStart; } catch { /* ignore */ }
+        }
+      }, 100);
+      const p = lbAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (token !== lbAudioToken) return;
+          lbAutoplayBlocked = false;
+          updateAudioButton();
+        }).catch(() => {
+          if (token !== lbAudioToken) return;
+          clearLbLoopTimer();
+          lbAutoplayBlocked = true;
+          updateAudioButton();
+        });
+      }
+      updateAudioButton();
+    } else {
+      persistLbMuted(true);
+      clearLbLoopTimer();
+      lbAudio.pause();
+      updateAudioButton();
+    }
+  }
 
   function loadSaved() {
     try {
@@ -318,21 +576,6 @@
         <div class="bridge-note__time">${escapeHtml(n.timeLabel || '')}</div>
       </article>
     `).join('');
-
-    // Lead track preview
-    const snap = window.EmadShell.loadPlayerSnapshot();
-    const leadTrack = (snap && window.EMAD_DATA.tracks.find((t) => t.id === snap.trackId)) || window.EMAD_DATA.tracks[0];
-    if (leadTrack) {
-      document.getElementById('music-preview-card').innerHTML = `
-        <img class="bridge-music__art" src="${escapeHtml(leadTrack.cover)}" alt="${escapeHtml(leadTrack.title)} cover">
-        <div class="bridge-music__info">
-          <span class="bridge-music__meta">${escapeHtml(leadTrack.mood)} · ${window.EmadShell.formatTime(leadTrack.duration)}</span>
-          <h3>${escapeHtml(leadTrack.title)}</h3>
-          <p class="bridge-music__artist">${escapeHtml(leadTrack.artist)}</p>
-          <a class="btn-solid" href="music.html">Listen</a>
-        </div>
-      `;
-    }
   }
 
   /* Lightbox */
@@ -347,6 +590,7 @@
   }
 
   function closeLightbox() {
+    stopPhotoAudio();
     document.getElementById('lightbox').hidden = true;
     document.body.style.overflow = '';
     if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
@@ -383,11 +627,28 @@
     const isSaved = savedIds.has(p.id);
     saveBtn.setAttribute('aria-pressed', String(isSaved));
     saveBtn.querySelector('svg').setAttribute('fill', isSaved ? 'currentColor' : 'none');
+
+    // Sync optional looping song for this photo (stops any previous photo's song)
+    const nextSong = resolvePhotoSong(p);
+    if (lbCurrentPhotoId !== p.id) {
+      startPhotoAudio(nextSong);
+      lbCurrentPhotoId = p.id;
+    } else {
+      updateAudioButton();
+    }
   }
 
   function initLightboxEvents() {
     const lb = document.getElementById('lightbox');
     document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
+    const audioBtn = document.getElementById('lb-audio-btn');
+    if (audioBtn) {
+      audioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePhotoAudio();
+      });
+    }
+    window.addEventListener('pagehide', stopPhotoAudio);
     document.getElementById('lb-prev-btn').addEventListener('click', () => {
       lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
       updateLightbox();
@@ -485,13 +746,12 @@
       });
     }
 
-    // Hydrate live photos, notes preview, and music preview from Supabase
+    // Hydrate live photos and notes preview from Supabase
     if (window.EmadSupabase) {
       try {
-        const [remotePhotos, remoteNotes, remoteTracks] = await Promise.all([
+        const [remotePhotos, remoteNotes] = await Promise.all([
           window.EmadSupabase.fetchPhotos(),
-          window.EmadSupabase.fetchNotesWithMeta(),
-          window.EmadSupabase.fetchTracks()
+          window.EmadSupabase.fetchNotesWithMeta()
         ]);
         if (remotePhotos && remotePhotos.length) {
           allPhotos = remotePhotos;
@@ -514,22 +774,6 @@
                 <div class="bridge-note__time">${escapeHtml(n.timeLabel || '')}</div>
               </article>
             `).join('');
-          }
-        }
-        if (remoteTracks && remoteTracks.length) {
-          const snap = window.EmadShell.loadPlayerSnapshot();
-          const leadTrack = (snap && remoteTracks.find((t) => t.id === snap.trackId)) || remoteTracks[0];
-          const musicCard = document.getElementById('music-preview-card');
-          if (musicCard && leadTrack) {
-            musicCard.innerHTML = `
-              <img class="bridge-music__art" src="${escapeHtml(leadTrack.cover)}" alt="${escapeHtml(leadTrack.title)} cover">
-              <div class="bridge-music__info">
-                <span class="bridge-music__meta">${escapeHtml(leadTrack.mood)} · ${window.EmadShell.formatTime(leadTrack.duration)}</span>
-                <h3>${escapeHtml(leadTrack.title)}</h3>
-                <p class="bridge-music__artist">${escapeHtml(leadTrack.artist)}</p>
-                <a class="btn-solid" href="music.html">Listen</a>
-              </div>
-            `;
           }
         }
       } catch {

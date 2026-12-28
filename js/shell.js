@@ -1,7 +1,6 @@
-/* Shared shell: theme toggle, mobile nav drawer, toast, playback return pill */
+/* Shared shell: theme toggle, mobile nav drawer, toast */
 (function (global) {
   const THEME_KEY = 'emad_lenz_theme';
-  const PLAY_KEY = 'emad_lenz_player_state';
 
   function getInitialTheme() {
     const saved = localStorage.getItem(THEME_KEY);
@@ -83,26 +82,6 @@
         if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
       });
     }
-
-    // Show subtle resume pill on non-music pages if a track was playing recently
-    if (currentPage !== 'music') {
-      try {
-        const raw = localStorage.getItem(PLAY_KEY);
-        if (raw) {
-          const st = JSON.parse(raw);
-          if (st && st.wasPlaying && st.title && Date.now() - (st.updatedAt || 0) < 1000 * 60 * 30) {
-            const pill = document.createElement('a');
-            pill.href = 'music.html';
-            pill.className = 'resume-pill';
-            pill.setAttribute('aria-label', `Return to ${st.title} on Music tab`);
-            pill.innerHTML = `<span class="resume-pill__dot" aria-hidden="true"></span><span>${escapeHtml(st.title)}</span>`;
-            document.body.appendChild(pill);
-          }
-        }
-      } catch {
-        /* ignore malformed state */
-      }
-    }
   }
 
   function escapeHtml(str) {
@@ -114,38 +93,11 @@
       .replaceAll("'", '&#39;');
   }
 
-  function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec || 0));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${String(r).padStart(2, '0')}`;
-  }
-
-  function savePlayerSnapshot(snapshot) {
-    try {
-      localStorage.setItem(PLAY_KEY, JSON.stringify({ ...snapshot, updatedAt: Date.now() }));
-    } catch {
-      /* ignore quota errors */
-    }
-  }
-
-  function loadPlayerSnapshot() {
-    try {
-      const raw = localStorage.getItem(PLAY_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  }
-
   document.addEventListener('DOMContentLoaded', initHeader);
 
   global.EmadShell = {
     showToast,
     escapeHtml,
-    formatTime,
-    savePlayerSnapshot,
-    loadPlayerSnapshot,
     applyTheme,
     getTheme: () => document.documentElement.getAttribute('data-theme') || 'light'
   };
