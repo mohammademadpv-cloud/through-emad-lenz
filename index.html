@@ -16,10 +16,30 @@
   <meta name="twitter:title" content="Through Emad's Lenz — Photography">
   <meta name="twitter:description" content="Quiet light, street frames, and spaces I pause for.">
   <meta name="twitter:image" content="https://mcsxhcasyacpvtrghbna.supabase.co/storage/v1/object/public/photos/buidling.jpg">
+  <link rel="preconnect" href="https://mcsxhcasyacpvtrghbna.supabase.co" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/sk-modernist-bold.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/sk-modernist-regular.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-regular.woff2" crossorigin>
+  <script>
+    // Start loading live photos immediately in parallel with CSS parsing (zero duplicate request)
+    window.__EMAD_PHOTOS_PREFETCH = fetch(
+      'https://mcsxhcasyacpvtrghbna.supabase.co/rest/v1/photos?select=id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order,song_url,song_start,song_end&order=sort_order.asc,created_at.desc',
+      { headers: { apikey: 'sb_publishable_LOcXY6RHsBsFgtAJeR6PiQ_sRAuCq6U' } }
+    ).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      if (rows && rows[0] && rows[0].src) {
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = rows[0].src;
+        link.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(link);
+      }
+      return rows;
+    }).catch(function () { return null; });
+  </script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/photos.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/shell.js" defer></script>
   <script src="js/supabase-client.js" defer></script>

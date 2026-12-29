@@ -292,6 +292,40 @@
     if (countEl) countEl.textContent = String(savedIds.size);
   }
 
+  const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  let archiveObserver = null;
+
+  function hydrateImg(img) {
+    if (!img) return;
+    const realSrc = img.getAttribute('data-src');
+    if (realSrc) {
+      img.src = realSrc;
+      img.removeAttribute('data-src');
+    }
+  }
+
+  function observeArchiveImages(container) {
+    if (archiveObserver) {
+      archiveObserver.disconnect();
+      archiveObserver = null;
+    }
+    const imgs = container.querySelectorAll('img[data-src]');
+    if (!imgs.length) return;
+    if (!('IntersectionObserver' in window)) {
+      imgs.forEach(hydrateImg);
+      return;
+    }
+    archiveObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          hydrateImg(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '120px 0px' });
+    imgs.forEach((img) => archiveObserver.observe(img));
+  }
+
   function renderHero() {
     if (!allPhotos.length) return;
     // Feature up to the first 4 live photographs in the minimal hero slideshow
@@ -307,13 +341,15 @@
          </div>`
       : '';
 
+    // Load only the active hero slide immediately; defer off-screen slides until needed
     heroFrame.innerHTML = heroSlides.map((p, i) => `
       <img class="hero-cinema__img ${i === heroSlideIdx ? 'is-active' : ''}"
-           src="${escapeHtml(p.src)}"
+           ${i === heroSlideIdx ? `src="${escapeHtml(p.src)}" fetchpriority="high"` : `src="${BLANK_IMG}" data-src="${escapeHtml(p.src)}"`}
+           width="1200"
+           height="900"
            alt="${escapeHtml(p.alt || p.title)}"
            style="object-position:${escapeHtml(p.pos || 'center')};"
-           decoding="async"
-           ${i === 0 ? 'fetchpriority="high"' : 'loading="eager"'}>
+           decoding="async">
     `).join('') + dotsMarkup;
 
     const imgs = heroFrame.querySelectorAll('.hero-cinema__img');
@@ -339,10 +375,23 @@
       });
     });
 
+    let pendingSlideIdx = heroSlideIdx;
     const goToSlide = (idx) => {
-      heroSlideIdx = (idx + heroSlides.length) % heroSlides.length;
-      imgs.forEach((im, i) => im.classList.toggle('is-active', i === heroSlideIdx));
-      updateHeroCaption(heroSlideIdx);
+      const nextIdx = (idx + heroSlides.length) % heroSlides.length;
+      pendingSlideIdx = nextIdx;
+      const nextImg = imgs[nextIdx];
+      const reveal = () => {
+        if (pendingSlideIdx !== nextIdx) return;
+        heroSlideIdx = nextIdx;
+        imgs.forEach((im, i) => im.classList.toggle('is-active', i === heroSlideIdx));
+        updateHeroCaption(heroSlideIdx);
+      };
+      if (nextImg && nextImg.hasAttribute('data-src')) {
+        nextImg.addEventListener('load', reveal, { once: true });
+        hydrateImg(nextImg);
+      } else {
+        reveal();
+      }
     };
 
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -439,7 +488,7 @@
         return `
           <figure class="photo-card">
             <div class="photo-card__media" data-idx="${idx}" role="button" tabindex="0" aria-label="View ${escapeHtml(p.title)}">
-              <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.alt || p.title)}" style="object-position:${escapeHtml(p.pos || 'center')};" loading="lazy">
+              <img src="${BLANK_IMG}" data-src="${escapeHtml(p.src)}" width="1200" height="900" alt="${escapeHtml(p.alt || p.title)}" style="object-position:${escapeHtml(p.pos || 'center')};" decoding="async">
               <div class="photo-card__actions">
                 <button type="button" class="photo-card__action-btn photo-card__share" data-share-idx="${idx}" aria-label="Share ${escapeHtml(p.title)} as image" title="Share">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -490,6 +539,8 @@
           toggleSave(btn.dataset.saveId);
         });
       });
+
+      observeArchiveImages(grid);
     } else {
       grid.hidden = true;
       indexWrap.hidden = false;
@@ -499,7 +550,7 @@
       }
       tbody.innerHTML = list.map((p, idx) => `
         <tr data-idx="${idx}" tabindex="0">
-          <td><img class="index-thumb" src="${escapeHtml(p.src)}" alt="" loading="lazy"></td>
+          <td><img class="index-thumb" src="${escapeHtml(p.src)}" width="68" height="48" alt="" loading="lazy" decoding="async"></td>
           <td><span class="index-title">${escapeHtml(p.title)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.series)}</span></td>
           <td class="hide-mobile"><span class="index-mono">${escapeHtml(p.camera || '—')}</span></td>
@@ -721,7 +772,7 @@
             notesBox.innerHTML = remoteNotes.slice(0, 2).map((n) => `
               <article class="bridge-note">
                 <div class="bridge-note__head">
-                  <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" alt="">
+                  <img class="bridge-note__avatar" src="${escapeHtml(window.EMAD_DATA.profile.avatar)}" width="36" height="36" alt="" loading="lazy" decoding="async">
                   <div>
                     <div class="bridge-note__name">${escapeHtml(window.EMAD_DATA.profile.name)}</div>
                     <div class="bridge-note__handle">${escapeHtml(window.EMAD_DATA.profile.handle)}</div>

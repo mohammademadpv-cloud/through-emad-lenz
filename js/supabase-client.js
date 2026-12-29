@@ -20,25 +20,48 @@
     return id;
   }
 
+  async function restGet(path) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function restPost(path, payload) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return true;
+  }
+
   /* Data queries */
   async function fetchPhotos() {
-    if (!client) return null;
-    let { data, error } = await client
-      .from('photos')
-      .select('id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order,song_url,song_start,song_end')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false });
-    if (error) {
-      // Fallback if optional song columns haven't been added in Supabase yet
-      const res = await client
-        .from('photos')
-        .select('id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order')
-        .order('sort_order', { ascending: true })
-        .order('created_at', { ascending: false });
-      data = res.data;
-      error = res.error;
+    let data = null;
+    if (global.__EMAD_PHOTOS_PREFETCH) {
+      const prefetched = global.__EMAD_PHOTOS_PREFETCH;
+      global.__EMAD_PHOTOS_PREFETCH = null;
+      try { data = await prefetched; } catch { data = null; }
     }
-    if (error || !data || !data.length) return null;
+    if (!data) {
+      try {
+        data = await restGet('photos?select=id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order,song_url,song_start,song_end&order=sort_order.asc,created_at.desc');
+      } catch {
+        try {
+          data = await restGet('photos?select=id,title,series,location,camera,date_label,src,pos,alt,caption,photographer,credit_url,sort_order&order=sort_order.asc,created_at.desc');
+        } catch {
+          return null;
+        }
+      }
+    }
+    if (!data || !data.length) return null;
     return data.map((p) => ({
       id: p.id,
       title: p.title,
@@ -59,17 +82,21 @@
   }
 
   async function fetchNotesWithMeta() {
-    if (!client) return null;
     const visitorId = getVisitorId();
-    const [notesRes, repliesRes, likesRes] = await Promise.all([
-      client.from('notes').select('id,text,image_url,time_label,base_likes,pinned,created_at').order('pinned', { ascending: false }).order('created_at', { ascending: false }),
-      client.from('note_replies').select('id,note_id,author,text,time_label,created_at').order('created_at', { ascending: true }),
-      client.from('note_likes').select('note_id,visitor_id')
-    ]);
-    if (notesRes.error || !notesRes.data) return null;
+    let notesData, repliesData, likesData;
+    try {
+      [notesData, repliesData, likesData] = await Promise.all([
+        restGet('notes?select=id,text,image_url,time_label,base_likes,pinned,created_at&order=pinned.desc,created_at.desc'),
+        restGet('note_replies?select=id,note_id,author,text,time_label,created_at&order=created_at.asc'),
+        restGet('note_likes?select=note_id,visitor_id')
+      ]);
+    } catch {
+      return null;
+    }
+    if (!notesData) return null;
 
     const repliesByNote = new Map();
-    (repliesRes.data || []).forEach((r) => {
+    (repliesData || []).forEach((r) => {
       const arr = repliesByNote.get(r.note_id) || [];
       arr.push({ id: r.id, author: r.author, text: r.text, timeLabel: r.time_label });
       repliesByNote.set(r.note_id, arr);
@@ -77,12 +104,12 @@
 
     const likeCounts = new Map();
     const visitorLiked = new Set();
-    (likesRes.data || []).forEach((l) => {
+    (likesData || []).forEach((l) => {
       likeCounts.set(l.note_id, (likeCounts.get(l.note_id) || 0) + 1);
       if (l.visitor_id === visitorId) visitorLiked.add(l.note_id);
     });
 
-    return notesRes.data.map((n) => ({
+    return notesData.map((n) => ({
       id: n.id,
       text: n.text,
       image: n.image_url || null,
@@ -120,16 +147,13 @@
   }
 
   async function sendMessage({ senderName, contactInfo, body }) {
-    if (!client) throw new Error('Supabase client unavailable');
     const cleanBody = String(body || '').trim();
     if (!cleanBody) throw new Error('Please write a message first');
-    const { error } = await client.from('messages').insert({
+    return restPost('messages', {
       sender_name: String(senderName || '').trim() || 'Anonymous',
       contact_info: String(contactInfo || '').trim() || null,
       body: cleanBody
     });
-    if (error) throw error;
-    return true;
   }
 
   function subscribeNotesRealtime(onUpdate, onStatus) {
